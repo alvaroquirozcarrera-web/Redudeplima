@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Chat Futura</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+<style>
+/* --- :root (Variables Globales) --- */
+:root {
+    --bg-gradient: linear-gradient(135deg, #1a233a 0%, #3d2a45 100%);
+    --container-bg: rgba(22, 27, 34, 0.7);
+    --sidebar-bg: rgba(13, 17, 23, 0.6);
+    --border-color: rgba(139, 148, 158, 0.3);
+    --text-color: #c9d1d9;
+    --text-secondary-color: #8b949e;
+    --primary-color: #4b89f7;
+    --primary-hover-color: #6a9ff9;
+    --user-message-bg: linear-gradient(135deg, #2f81f7, #4b89f7);
+    --bot-message-bg: rgba(48, 54, 61, 0.8);
+    --record-active-color: #f85149;
+    --scrollbar-color: #30363d;
+    --secondary-color: #5d78ff;
+    --danger-color: #dc3545;
+    --bot-gradient: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%); /* Gradiente más suave */
+}
+
+/* --- Animaciones (Keyframes) --- */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(248, 81, 73, 0.7); }
+    70% { box-shadow: 0 0 0 15px rgba(248, 81, 73, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(248, 81, 73, 0); }
+}
+
+/* --- Estilos Base --- */
+html { scroll-behavior: smooth; }
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg-gradient);
+    color: var(--text-color);
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url('https://i.ibb.co/3WfJ9kK/futuristic-robot-walking-on-a-glowing-path-in-a-sci-fi-city.gif') no-repeat center center/cover;
+    filter: blur(5px);
+    opacity: 0.15;
+    z-index: -1;
+}
+
+/* --- Barra Superior (Header) --- */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2.5rem;
+    background: #003366;
+    color: #ecf0e1;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.header-left { display: flex; align-items: center; gap: 1rem; }
+.profile-pic { width: 45px; height: 45px; border-radius: 50%; border: 2px solid #ffc107; object-fit: cover; }
+.user-info span:first-child { font-weight: 600; }
+.user-info span:last-child { font-size: 0.85em; color: #d0d7e3; }
+.header-right { display: flex; gap: 1rem; position: relative; }
+.button { padding: 0.6rem 1.2rem; border-radius: 20px; border: none; cursor: pointer; font-weight: 600; text-decoration: none; transition: all 0.3s ease; display: flex; align-items: center; gap: 0.5rem; }
+.button.back-button { background-color: #42a5f5; color: white; }
+.button.logout-button { background-color: #dc3545; color: white; }
+.button:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2); }
+
+
+/* --- NUEVOS ESTILOS PARA EL MENÚ DE HAMBURGUESA --- */
+.menu-toggle {
+    display: block;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    position: relative;
+    z-index: 101;
+}
+
+.hamburger {
+    width: 30px;
+    height: 24px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.hamburger span {
+    display: block;
+    width: 100%;
+    height: 3px;
+    background-color: white;
+    border-radius: 3px;
+    transition: all 0.3s ease-in-out;
+}
+
+.menu-toggle.active .hamburger span:nth-child(2) {
+    opacity: 0;
+}
+.menu-toggle.active .hamburger span:nth-child(1) {
+    transform: translateY(10.5px) rotate(45deg);
+}
+.menu-toggle.active .hamburger span:nth-child(3) {
+    transform: translateY(-10.5px) rotate(-45deg);
+}
+
+.nav-menu {
+    position: absolute;
+    top: calc(100% + 15px);
+    right: 0;
+    width: 240px;
+    background-color: #0f2a4d;
+    border-radius: 12px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 15px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease;
+    z-index: 100;
+}
+
+.nav-menu.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.nav-menu .button {
+    background: transparent;
+    color: #e0e6f0;
+    box-shadow: none;
+    padding: 12px 15px;
+    border-radius: 8px;
+    justify-content: flex-start;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-menu .button:hover {
+    background-color: var(--secondary-color);
+    color: white;
+    transform: none;
+}
+
+.nav-menu .logout-button:hover {
+    background-color: var(--danger-color);
+    color: white;
+}
+/* --- FIN DE NUEVOS ESTILOS PARA EL MENÚ DE HAMBURGUESA --- */
+
+/* --- Contenedor Principal y del Chat --- */
+.main-content {
+    display: flex;
+    flex-grow: 1;
+    height: calc(100vh - 73px);
+}
+
+.chat-container {
+    display: flex;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+    gap: 20px;
+}
+
+/* --- Panel Izquierdo: Lista de Chats (Glassmorphism) --- */
+.chat-list-panel {
+    width: 320px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--sidebar-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+.chat-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+.chat-list-header h2 { margin: 0; font-size: 1.3em; font-weight: 600; }
+.new-chat-btn { display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: var(--primary-color); color: white; border: none; border-radius: 25px; cursor: pointer; font-weight: 500; font-size: 0.95em; transition: all 0.3s ease; }
+.new-chat-btn:hover { background: var(--primary-hover-color); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(75, 137, 247, 0.4); }
+#chat-list-container { flex-grow: 1; overflow-y: auto; margin-top: 15px; padding: 0 10px 10px 20px; }
+#chat-list-container::-webkit-scrollbar { width: 6px; }
+#chat-list-container::-webkit-scrollbar-thumb { background-color: var(--scrollbar-color); border-radius: 3px; }
+.chat-list-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-radius: 12px; cursor: pointer; transition: background-color 0.2s ease; margin-bottom: 10px; }
+.chat-list-item:hover { background-color: rgba(75, 137, 247, 0.1); }
+.chat-list-item.active { background-color: var(--primary-color); color: white; font-weight: 500; }
+.chat-list-item .chat-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex-grow: 1; padding-right: 10px; }
+.delete-btn { background: transparent; color: var(--text-secondary-color); border: none; cursor: pointer; opacity: 0.7; transition: all 0.2s ease; font-size: 22px; }
+.delete-btn:hover { opacity: 1; color: var(--record-active-color); transform: scale(1.1); }
+
+/* --- Panel Principal: Conversación (Glassmorphism) --- */
+.chat-main-panel {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--container-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+.chat-messages {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 30px;
+    overflow-y: auto;
+}
+.chat-messages::-webkit-scrollbar { width: 8px; }
+.chat-messages::-webkit-scrollbar-thumb { background-color: var(--scrollbar-color); border-radius: 4px; }
+
+.message { max-width: 80%; padding: 15px 22px; border-radius: 22px; line-height: 1.6; word-wrap: break-word; animation: fadeInUp 0.5s ease-out forwards; }
+.user-message { align-self: flex-end; background: var(--user-message-bg); color: white; border-bottom-right-radius: 6px; box-shadow: 0 4px 15px rgba(47, 129, 247, 0.3); }
+
+/* --- INICIO DEL NUEVO ESTILO MODERNO PARA LA RESPUESTA DE LA IA --- */
+.bot-message-modern {
+    align-self: flex-start;
+    background: var(--bot-message-bg);
+    color: var(--text-color);
+    border-bottom-left-radius: 6px;
+    border: 1px solid var(--border-color);
+    line-height: 1.7;
+}
+
+.bot-message-modern p {
+    margin: 0;
+}
+
+.bot-message-modern strong {
+    font-weight: 600;
+    color: var(--primary-hover-color);
+}
+
+.bot-message-modern h4 {
+    color: #a5d6ff; /* Un azul claro que resalta */
+    margin: 0 0 12px 0;
+    font-weight: 600;
+    font-size: 1.1em;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.bot-message-modern ol {
+    padding-left: 25px;
+    margin: 12px 0;
+    list-style: none; /* Quitamos los números por defecto para personalizarlos */
+    counter-reset: custom-counter;
+}
+
+.bot-message-modern li {
+    margin-bottom: 8px;
+    position: relative;
+    counter-increment: custom-counter;
+}
+
+/* Círculo numerado personalizado para las listas */
+.bot-message-modern li::before {
+    content: counter(custom-counter);
+    position: absolute;
+    left: -30px;
+    top: 2px;
+    width: 20px;
+    height: 20px;
+    background-color: var(--primary-color);
+    color: white;
+    border-radius: 50%;
+    font-size: 0.8em;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+/* --- FIN DEL NUEVO ESTILO MODERNO --- */
+
+
+.loading-bot { align-self: flex-start; font-style: italic; }
+
+/* --- Área de Entrada de Texto con Botón de Voz --- */
+.chat-input-area { padding: 20px 30px; background-color: transparent; border-top: 1px solid var(--border-color); flex-shrink: 0; }
+#chat-form { display: flex; align-items: center; gap: 15px; background-color: var(--bot-message-bg); border-radius: 30px; padding: 8px 8px 8px 20px; transition: box-shadow 0.3s ease; }
+#chat-form:focus-within { box-shadow: 0 0 0 2px var(--primary-color); }
+#user-input { flex-grow: 1; border: none; background: transparent; color: var(--text-color); outline: none; font-size: 1.05em; padding: 10px 0; }
+#chat-form button { width: 48px; height: 48px; background: transparent; border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; flex-shrink: 0; }
+#chat-form button:hover { background-color: rgba(255, 255, 255, 0.1); }
+#voice-record-btn { color: var(--text-color); }
+#voice-record-btn.recording { background-color: var(--record-active-color); color: white; animation: pulse 1.5s infinite; }
+#send-btn { background-color: var(--primary-color); color: white; }
+#send-btn:hover { background: var(--primary-hover-color); transform: scale(1.05); }
+
+/* --- Pie de Página (Footer) --- */
+.footer {
+    background-color: #003366;
+    color: #ffffff;
+    padding: 20px;
+    font-size: 0.9rem;
+    width: 100%;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+.footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; }
+.footer-column h3 { color: #ffc107; margin-bottom: 15px; }
+.footer-column ul { list-style: none; padding: 0; margin: 0; }
+.footer-column ul li a { color: #ffffff; text-decoration: none; transition: color 0.2s ease; }
+.footer-column ul li a:hover { color: #ffc107; }
+.footer-bottom { text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid #2a75d2; }
+
+/* --- Media Queries --- */
+@media (max-width: 900px) {
+    .chat-container { flex-direction: column; padding: 10px; gap: 10px; }
+    .chat-list-panel { display: none; }
+    .main-content { height: calc(100vh - 67px); }
+    .chat-messages { padding: 20px; }
+    .chat-input-area { padding: 10px 15px; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-left">
+        <img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp-ed30a86b8c4ca887773594c2.wixmp.com/i/f3bba995-3f5f-4ec0-b186-00f176228ad2/d3d4kwp-1bcd77d7-c6cc-40dc-997a-48b7d00d6134.png/v1/fill/w_713,h_961,q_75,strp/udep_logo_by_migueltrega-d3d4kwp.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwic3ViIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl0sIm9iaiI6W1t7InBhdGciOiIvaS9mM2JiYTk5NS0zZjVmLTRlYzAtYjE4Ni0wMGYxNzYyMjhhZDIvZDNkNGt3cC0xYmNkNzdkNy1jNmNjLTQwZGMtOTk3YS00OGI3ZDAwZDYxMzQucG5nIiwid2lkdGgiOiI8PTcxMyIsImhlaWdodCI6Ijw9OTYxIn1dXX0.RFvJSpCJAF95pmGJAkkfDVn7BOipsSnhG4F2yAcm-Ro" alt="Foto de Perfil" class="profile-pic">
+        <div class="user-info">
+            <span id="userName">¡Hola, Alvaro!</span>
+            <span id="userRole">Asesor</span>
+        </div>
+    </div>
+    <div class="header-right">
+        <div id="menu-toggle" class="menu-toggle">
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+        <nav id="nav-menu" class="nav-menu">
+            <a href="reduni2.html" class="button back-button"><i class="material-icons">arrow_back</i> Volver</a>
+            <a href="index.html" class="button logout-button"><i class="material-icons">exit_to_app</i> Salir</a>
+        </nav>
+    </div>
+</header>
+<main class="main-content">
+    <div class="chat-container">
+        <div class="chat-list-panel">
+            <div class="chat-list-header">
+                <h2>Chats</h2>
+                <button class="new-chat-btn" id="new-chat-btn"><i class="material-icons">add</i><span>Nuevo</span></button>
+            </div>
+            <div id="chat-list-container"></div>
+        </div>
+        <div class="chat-main-panel">
+            <div class="chat-messages" id="chat-messages"></div>
+            <div class="chat-input-area">
+                <form id="chat-form" onsubmit="event.preventDefault(); handleUserMessage();">
+                    <input type="text" id="user-input" placeholder="Escribe tu mensaje o usa el micrófono..." autocomplete="off">
+                    <button type="button" id="voice-record-btn" aria-label="Grabar mensaje de voz"><i class="material-icons">mic</i></button>
+                    <button type="submit" id="send-btn" aria-label="Enviar mensaje"><i class="material-icons">send</i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+<footer class="footer">
+    <div class="footer-grid">
+        <div class="footer-column">
+            <h3>Nuestras Secciones</h3>
+            <ul>
+                <li><a href="actividades-de-fin-de-semana.html">Actividades de fin de semana</a></li>
+                <li><a href="proyectos-de-startup.html">Proyectos de Startup</a></li>
+                <li><a href="bolsas-de-practicas.html">Bolsas de prácticas</a></li>
+                <li><a href="chatbot-academico.html">Chatbot Académico</a></li>
+                <li><a href="solicitudes-de-mentorias.html">Solicitudes de Mentorías</a></li>
+                <li><a href="bibliotecas-academicas.html">Bibliotecas Académicas</a></li>
+                <li><a href="bibliotecas-academicas.html">Servicios Médicos</a></li>
+                <li><a href="bibliotecas-academicas.html">Convocatorias</a></li>
+            </ul>
+        </div>
+        <div class="footer-column">
+            <h3>Sobre nosotros</h3>
+            <ul>
+                <li><a href="#">Historia</a></li>
+                <li><a href="#">Misión y Visión</a></li>
+                <li><a href="#">Equipo</a></li>
+                <li><a href="#">Contáctanos</a></li>
+            </ul>
+        </div>
+        <div class="footer-column">
+            <h3>Recursos</h3>
+            <ul>
+                <li><a href="#">Blog</a></li>
+                <li><a href="#">FAQ</a></li>
+                <li><a href="#">Guía de usuario</a></li>
+                <li><a href="#">Avisos de privacidad</a></li>
+            </ul>
+        </div>
+        <div class="footer-column">
+            <h3>Contacto</h3>
+            <p style="font-size: 0.9em; margin-top: 0;">
+                Universidad de Piura<br>
+                Av. Ramón Mugica 131, Piura 20003<br>
+                +51 987 654 321<br>
+                info@reduni2.edu.pe
+            </p>
+            <div style="display:flex;gap:10px;margin-top:10px;">
+                <a href="#"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Instagram_logo_2016.svg/2048px-Instagram_logo_2016.svg.png" style="width:24px;height:24px;opacity:0.8;"></a>
+                <a href="#"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/2021_Facebook_icon.svg/2048px-2021_Facebook_icon.svg.png" style="width:24px;height:24px;opacity:0.8;"></a>
+                <a href="#"><img src="https://cdn-icons-png.freepik.com/512/3858/3858348.png" style="width:24px;height:24px;opacity:0.8;"></a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2024 RedUni2. Todos los derechos reservados.</p>
+    </div>
+</footer>
+
+<script>
+    // --- LÓGICA DEL CHAT REESCRITA DESDE CERO ---
+    
+    // Variables y elementos del DOM
+    let chats = JSON.parse(localStorage.getItem('chats') || '[]');
+    let currentChatId = localStorage.getItem('currentChatId');
+    
+    const chatMessagesContainer = document.getElementById('chat-messages');
+    const userInput = document.getElementById('user-input');
+    const newChatBtn = document.getElementById('new-chat-btn');
+    const chatListContainer = document.getElementById('chat-list-container');
+    const voiceRecordBtn = document.getElementById('voice-record-btn');
+
+    // Inicialización del chat
+    function init() {
+        if (chats.length === 0) {
+            createNewChat();
+        } else {
+            // Asegurarse de que el chat actual existe, si no, seleccionar el primero
+            if (!currentChatId || !chats.find(c => c.id === currentChatId)) {
+                currentChatId = chats[0].id;
+            }
+            renderUI();
+        }
+    }
+
+    // Funciones de gestión de chats y localStorage
+    function saveToLocalStorage() {
+        localStorage.setItem('chats', JSON.stringify(chats));
+        localStorage.setItem('currentChatId', currentChatId);
+    }
+
+    function createNewChat() {
+        const newChatId = Date.now().toString();
+        const newChat = { id: newChatId, title: 'Nuevo Chat', messages: [] };
+        chats.unshift(newChat); // Agregar al principio de la lista
+        currentChatId = newChatId;
+        renderUI();
+        userInput.focus();
+    }
+
+    function deleteChat(id) {
+        if (confirm('¿Estás seguro de que quieres eliminar este chat?')) {
+            chats = chats.filter(c => c.id !== id);
+            if (currentChatId === id) {
+                currentChatId = chats.length > 0 ? chats[0].id : null;
+            }
+            renderUI();
+            if (chats.length === 0) {
+                createNewChat();
+            }
+        }
+    }
+
+    function switchChat(id) {
+        currentChatId = id;
+        renderUI();
+    }
+
+    // Funciones de renderizado de la interfaz de usuario
+    function renderChatList() {
+        chatListContainer.innerHTML = '';
+        chats.forEach(chat => {
+            const item = document.createElement('div');
+            item.className = `chat-list-item ${chat.id === currentChatId ? 'active' : ''}`;
+            item.innerHTML = `<span class="chat-title">${chat.title}</span><button class="delete-btn material-icons">delete_outline</button>`;
+            item.addEventListener('click', () => switchChat(chat.id));
+            item.querySelector('.delete-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                deleteChat(chat.id);
+            });
+            chatListContainer.appendChild(item);
+        });
+    }
+
+    // ======== INICIO: NUEVA FUNCIÓN PARA PARSEAR MARKDOWN ========
+    function parseCustomMarkdown(text) {
+        let html = text
+            // Escapar HTML básico para seguridad
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            // 1. Convertir negritas: **texto** -> <strong>texto</strong>
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            // 2. Convertir títulos: #### Título -> <h4>Título</h4>
+            .replace(/^#### (.*$)/gim, '<h4>$1</h4>');
+
+        // 3. Convertir listas numeradas
+        html = html.replace(/(\d+\.\s.*(?:\n|$))+/g, (match) => {
+            const items = match.trim().split('\n').map(item => {
+                // Quitar el "1. " del inicio
+                const content = item.replace(/^\d+\.\s/, '');
+                return `<li>${content}</li>`;
+            }).join('');
+            return `<ol>${items}</ol>`;
+        });
+
+        // 4. Convertir saltos de línea a párrafos para una mejor semántica
+        html = html.split(/\n\s*\n/).map(paragraph => {
+            if (paragraph.startsWith('<h4>') || paragraph.startsWith('<ol>')) {
+                return paragraph;
+            }
+            return paragraph.trim() ? `<p>${paragraph.replace(/\n/g, '<br>')}</p>` : '';
+        }).join('');
+
+        return html;
+    }
+    // ======== FIN: NUEVA FUNCIÓN PARA PARSEAR MARKDOWN ========
+
+
+    function renderMessages() {
+        chatMessagesContainer.innerHTML = '';
+        const currentChat = chats.find(c => c.id === currentChatId);
+        if (!currentChat) return;
+        
+        if (currentChat.title === 'Nuevo Chat' && currentChat.messages.length > 0) {
+            currentChat.title = currentChat.messages[0].text.substring(0, 25) + (currentChat.messages[0].text.length > 25 ? '...' : '');
+        }
+
+        currentChat.messages.forEach(msg => {
+            const element = document.createElement('div');
+            element.className = `message ${msg.sender}-message`;
+            
+            if (msg.sender === 'bot') {
+                element.classList.add('bot-message-modern');
+                // ======== AQUÍ ESTÁ EL CAMBIO CLAVE ========
+                // Se procesa el texto del bot con la nueva función
+                element.innerHTML = parseCustomMarkdown(msg.text);
+            } else {
+                // Los mensajes del usuario se mantienen como texto plano
+                element.textContent = msg.text;
+            }
+            
+            chatMessagesContainer.appendChild(element);
+        });
+        chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+    }
+
+    function renderUI() {
+        renderChatList();
+        renderMessages();
+        saveToLocalStorage();
+    }
+
+    // Manejo del envío de mensajes
+    async function handleUserMessage() {
+        const text = userInput.value.trim();
+        if (text === '') return;
+
+        if (recognition && voiceRecordBtn.classList.contains('recording')) {
+            recognition.stop();
+        }
+
+        const currentChat = chats.find(c => c.id === currentChatId);
+        if (!currentChat) return;
+
+        currentChat.messages.push({ sender: 'user', text });
+        renderUI(); // Actualiza para mostrar el mensaje del usuario inmediatamente
+        userInput.value = '';
+
+        const loadingElement = document.createElement('div');
+        loadingElement.className = 'message bot-message-modern loading-bot';
+        loadingElement.innerHTML = '...';
+        chatMessagesContainer.appendChild(loadingElement);
+        chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+
+        const botResponse = await generateBotResponse(text, currentChat.messages);
+        
+        loadingElement.remove();
+
+        currentChat.messages.push({ sender: 'bot', text: botResponse });
+        renderUI(); // Vuelve a renderizar todo para mostrar la respuesta del bot formateada
+    }
+
+    // --- Conexión via backend local ---
+    async function generateBotResponse(userText, conversationHistory) {
+      const contents = conversationHistory.map(msg => ({
+        role: msg.sender === "user" ? "user" : "model", // Rol corregido a "model" para Gemini
+        parts: [{ text: msg.text }],
+      }));
+    
+      try {
+        const resp = await fetch("http://localhost:3000/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents }),
+        });
+    
+        if (!resp.ok) {
+          const errText = await resp.text();
+          console.error("Error backend:", resp.status, errText);
+          return "⚠️ Error al conectar con el backend.";
+        }
+    
+        const data = await resp.json();
+        // La ruta de acceso al texto puede variar un poco
+        const responseText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        
+        if (!responseText) {
+            console.error("Respuesta inesperada de la API:", JSON.stringify(data));
+            return "⚠️ La IA no devolvió una respuesta válida.";
+        }
+
+        return responseText;
+
+      } catch (error) {
+        console.error("Error llamando al backend:", error);
+        return "⚠️ Error inesperado al conectar con el backend.";
+      }
+    }
+
+    // Implementación de reconocimiento de voz
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition;
+
+    if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.lang = 'es-PE';
+        recognition.interimResults = false;
+
+        voiceRecordBtn.addEventListener('click', () => {
+            if (voiceRecordBtn.classList.contains('recording')) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        });
+
+        recognition.onstart = () => {
+            voiceRecordBtn.classList.add('recording');
+            userInput.placeholder = "Escuchando...";
+        };
+
+        recognition.onend = () => {
+            voiceRecordBtn.classList.remove('recording');
+            userInput.placeholder = "Escribe tu mensaje o usa el micrófono...";
+        };
+        
+        recognition.onresult = (event) => {
+            const finalTranscript = event.results[0][0].transcript;
+            userInput.value = finalTranscript;
+            handleUserMessage();
+        };
+        
+        recognition.onerror = (event) => {
+            console.error("Error en el reconocimiento de voz:", event.error);
+            voiceRecordBtn.classList.remove('recording');
+            userInput.placeholder = "Error al usar el micrófono.";
+        };
+    } else {
+        voiceRecordBtn.style.display = 'none';
+        console.warn("La API de reconocimiento de voz no es compatible con este navegador.");
+    }
+
+    // Event Listeners y Lógica de menú
+    newChatBtn.addEventListener('click', createNewChat);
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const userName = localStorage.getItem('currentUserName') || 'Alvaro';
+        const userRole = localStorage.getItem('userRole') || 'Asesor';
+
+        document.getElementById('userName').textContent = `¡Hola, ${userName}!`;
+        document.getElementById('userRole').textContent = userRole.charAt(0).toUpperCase() + userRole.slice(1);
+
+        init();
+    });
+
+    document.querySelector('.logout-button').addEventListener('click', () => {
+        localStorage.clear();
+    });
+
+    const menuToggle = document.getElementById('menu-toggle');
+    const navMenu = document.getElementById('nav-menu');
+
+    menuToggle.addEventListener('click', () => {
+        menuToggle.classList.toggle('active');
+        navMenu.classList.toggle('active');
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!menuToggle.contains(event.target) && !navMenu.contains(event.target)) {
+            menuToggle.classList.remove('active');
+            navMenu.classList.remove('active');
+        }
+    });
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Bienestar Emocional — asesor</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- Estilos de la Barra Superior --- */
+        :root {
+            --primary-color: #003366; /* Azul Oscuro UDEP */
+            --secondary-color: #5d78ff; /* Azul Claro/Morado para acentos */
+            --accent-color: #ffc107; /* Amarillo para resaltar */
+            --success-color: #28a745; /* Verde para acciones positivas */
+            --danger-color: #dc3545; /* Rojo para advertencias/eliminar */
+            --warning-color: #ffc107; /* Amarillo para advertencias */
+            --text-dark: #2c3e50;
+            --text-light: #ecf0e1;
+            --bg-light: #f4f7f6;
+            --bg-dark-gradient: linear-gradient(135deg, #0a1128 0%, #153b66 100%);
+            --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            --button-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+            /* VARIABLES Y ESTILOS GLOBALES */
+            --bg: #f6f9ff;
+            --card: #fff;
+            --accent: linear-gradient(135deg, #4facfe, #00f2fe);
+            --accent2: linear-gradient(135deg, #43cea2, #185a9d);
+            --muted: #6b7280;
+            --radius: 12px;
+            --shadow: 0 8px 24px rgba(16, 32, 59, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: #10203b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Poppins', 'Inter', system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 2.5rem;
+            background: linear-gradient(90deg, var(--primary-color) 0%, #1e4a81 100%);
+            color: var(--text-light);
+            box-shadow: var(--card-shadow);
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-pic {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 1.2rem;
+            border: 3px solid var(--accent-color);
+            object-fit: cover;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-info span:first-child {
+            font-weight: 700;
+            font-size: 1.1em;
+            color: white;
+        }
+
+        .user-info span:last-child {
+            font-size: 0.85em;
+            color: #d0d7e3;
+            margin-top: 3px;
+        }
+
+        /* --- INICIO: ESTILOS DE MENÚ FLOTANTE MODERNO --- */
+        .header-right-container {
+            position: relative;
+        }
+        
+        .menu-toggle {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 1002;
+            position: relative;
+        }
+
+        .hamburger {
+            width: 28px;
+            height: 22px;
+            position: relative;
+        }
+
+        .hamburger span {
+            display: block;
+            position: absolute;
+            height: 3px;
+            width: 100%;
+            background: white;
+            border-radius: 9px;
+            opacity: 1;
+            left: 0;
+            transform: rotate(0deg);
+            transition: .25s ease-in-out;
+        }
+
+        .hamburger span:nth-child(1) { top: 0px; }
+        .hamburger span:nth-child(2) { top: 9px; }
+        .hamburger span:nth-child(3) { top: 18px; }
+
+        .menu-toggle.active .hamburger span:nth-child(1) {
+            top: 9px;
+            transform: rotate(135deg);
+        }
+        .menu-toggle.active .hamburger span:nth-child(2) {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        .menu-toggle.active .hamburger span:nth-child(3) {
+            top: 9px;
+            transform: rotate(-135deg);
+        }
+
+        .header-right {
+            position: absolute;
+            top: calc(100% + 15px);
+            right: 0;
+            width: 240px;
+            background: #0f2a4d;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            z-index: 1001;
+            border-radius: 12px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px) scale(0.98);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+        }
+
+        .header-right.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+        
+        .header-right .button {
+            background: transparent;
+            box-shadow: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            width: 100%;
+            margin: 0;
+            color: #e0e6f0;
+            font-weight: 500;
+            justify-content: flex-start;
+            gap: 12px;
+            background-image: none;
+            transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+        }
+        
+        .header-right .button:hover {
+            background-color: var(--secondary-color);
+            color: white;
+            transform: none;
+        }
+        
+        .header-right .logout-button:hover {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        /* --- FIN: ESTILOS DE MENÚ FLOTANTE MODERNO --- */
+
+        .button {
+            padding: 0.8rem 1.8rem;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            text-align: center;
+            box-shadow: var(--button-shadow);
+            font-size: 0.95em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .admin-button {
+            background: linear-gradient(45deg, #6c757d 0%, #495057 100%);
+            color: white;
+        }
+
+        .back-button {
+            background: linear-gradient(45deg, #42a5f5 0%, #1976d2 100%);
+            color: white;
+        }
+
+        .logout-button {
+            background: linear-gradient(45deg, var(--danger-color) 0%, #b32d3a 100%);
+            color: white;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .title {
+            font-weight: 700;
+        }
+
+        .container {
+            display: flex;
+            gap: 16px;
+            padding: 18px;
+            flex: 1;
+            align-items: flex-start;
+        }
+
+        .left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .right {
+            width: 360px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .small {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        button, .as-btn {
+            cursor: pointer;
+            border: none;
+            padding: 10px 18px;
+            border-radius: var(--radius);
+            font-weight: 600;
+            transition: transform .2s, box-shadow .2s;
+            background: linear-gradient(135deg, #43cea2, #185a9d);
+            color: #fff;
+        }
+
+        button:hover, .as-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(16, 32, 59, 0.1);
+        }
+
+        button:active, .as-btn:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        .as-btn.secondary {
+            background: #e6eefc;
+            color: #10203b;
+        }
+
+        .pub-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .pub-form input[type="text"],
+        .pub-form input[type="url"],
+        .pub-form textarea,
+        .pub-form input[type="file"] {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #e6eefc;
+        }
+
+        .pubs-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 12px;
+        }
+        
+        @media (max-width: 1200px) {
+            .pubs-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        .pub-card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            border: 1px solid #e6eefc;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .pub-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(16, 32, 59, 0.1);
+        }
+
+        .pub-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+        
+        .pub-content {
+            padding: 12px;
+            flex: 1;
+        }
+        
+        .pub-content h4 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            line-height: 1.3;
+        }
+        
+        .pub-content p {
+            margin: 0 0 12px 0;
+            font-size: 14px;
+            line-height: 1.4;
+            color: var(--muted);
+        }
+
+        .pub-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 0 12px 12px 12px;
+        }
+
+        .pub-actions button {
+            background: transparent;
+            border: 1px solid var(--muted);
+            color: var(--muted);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            transition: all .2s;
+            transform: none;
+        }
+
+        .pub-actions button:hover {
+            background: var(--muted);
+            color: #fff;
+            transform: none;
+        }
+
+        .pub-actions button.delete:hover {
+            background: #ff6347;
+            color: #fff;
+            border-color: #ff6347;
+        }
+
+        .conv-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+        }
+
+        .conv-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .conv-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(16, 32, 59, 0.06);
+        }
+
+        .conv-item.urgent {
+            background: #fef2f2;
+            border: 1px solid #fee2e2;
+        }
+
+        .conv-item.urgent .unread-badge {
+            background: #dc2626;
+        }
+
+        .chat-window {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            width: 340px;
+            height: 520px;
+            background: var(--card);
+            border-radius: 18px;
+            box-shadow: 0 30px 60px rgba(16, 32, 59, 0.08);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 9999;
+        }
+
+        .chat-head {
+            padding: 12px;
+            background: linear-gradient(135deg, #9b5de5, #f15bb5);
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-body {
+            padding: 12px;
+            flex: 1;
+            overflow: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: linear-gradient(180deg, #f6fbff, #ffffff);
+        }
+
+        .msg {
+            max-width: 75%;
+            padding: 8px 12px;
+            border-radius: 12px;
+            line-height: 1.3;
+            position: relative;
+        }
+
+        .msg.me {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #9b5de5, #f15bb5);
+            color: #fff;
+        }
+
+        .msg.other {
+            align-self: flex-start;
+            background: #fff;
+            border: 1px solid #eef6ff;
+        }
+
+        .msg-time {
+            font-size: 10px;
+            margin-top: 4px;
+            opacity: 0.7;
+        }
+
+        .chat-footer {
+            display: flex;
+            padding: 10px;
+            gap: 8px;
+            border-top: 1px solid #eef6ff;
+        }
+
+        .input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #e6eefc;
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #9b5de5, #f15bb5);
+            color: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(16, 32, 59, 0.1);
+        }
+
+        .send-btn:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 12, 30, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 11000;
+        }
+
+        .modal-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px;
+            width: 95%;
+            max-width: 500px;
+            box-shadow: var(--shadow);
+        }
+
+        .student-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .student-item {
+            padding: 8px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .student-item:last-child {
+            border-bottom: none;
+        }
+
+        .student-item:hover {
+            background: #f6f9ff;
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 150px;
+            margin-top: 8px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        @media(max-width: 960px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .right {
+                width: 100%;
+            }
+
+            .chat-window {
+                right: 6px;
+                bottom: 6px;
+                width: 92%;
+                height: 64vh;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .pubs-grid {
+                grid-template-columns: 1fr;
+            }
+            .header {
+                padding: 1.2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-left">
+            <img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/i/f3bba995-3f5f-4ec0-b186-00f176228ad2/d3d4kwp-1bcd77d7-c6cc-40dc-997a-48b7d00d6134.png/v1/fill/w_713,h_961,q_75,strp/udep_logo_by_migueltrega-d3d4kwp.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwic3ViIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl0sIm9iaiI6W1t7InBhdGgiOiIvaS9mM2JiYTk5NS0zZjVmLTRlYzAtYjE4Ni0wMGYxNzYyMjhhZDIvZDNkNGt3cC0xYmNkNzdkNy1jNmNjLTQwZGMtOTk3YS00OGI3ZDAwZDYxMzQucG5nIiwid2lkdGgiOiI8PTcxMyIsImhlaWdodCI6Ijw9OTYxIn1dXX0.RFvJSpCJAF95pmGJAkkfDVn7BOipsSnhG4F2yAcm-Ro" alt="Foto de Perfil" class="profile-pic" id="profile-pic">
+            <div class="user-info">
+                <span>¡Hola, <span id="user-email"></span>!</span>
+                <span><span id="user-role"></span></span>
+            </div>
+        </div>
+        <div class="header-right-container">
+            <div class="menu-toggle" id="menu-toggle">
+                <div class="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+            <div class="header-right" id="header-right">
+                <a href="reduni2.html" class="button back-button">
+                    <i class="material-icons">arrow_back</i>
+                    Volver
+                </a>
+                <button class="button admin-button hidden" id="admin-button">
+                    <i class="material-icons">settings</i>
+                    Admin
+                </button>
+                <button class="button logout-button" id="logout-button-new">
+                    <i class="material-icons">exit_to_app</i>
+                    Salir
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="left">
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong>Publicaciones</strong>
+                    <button id="addPubBtn" class="as-btn" style="padding:6px 12px;font-size:13px;">Agregar publicación</button>
+                </div>
+                <div class="pubs-grid" id="publicationsList"></div>
+                <div id="noPubs" class="small" style="display:none;margin-top:8px;">No hay publicaciones creadas.</div>
+            </div>
+        </div>
+
+        <aside class="right">
+            <div class="card">
+                <strong>Chats pendientes</strong>
+                <div class="conv-list" id="pendingConvoList" style="margin-top:10px;"></div>
+                <div id="noPendingConvos" class="small" style="display:none;margin-top:8px;">No hay chats pendientes.</div>
+            </div>
+            
+            <div class="card">
+                <strong>Chats en curso</strong>
+                <div class="conv-list" id="activeConvoList" style="margin-top:10px;"></div>
+                <div id="noActiveConvos" class="small" style="display:none;margin-top:8px;">No hay chats activos.</div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="chat-window" id="chatWindow" role="dialog" aria-modal="true">
+        <div class="chat-head">
+            <div>
+                <strong id="chatWith">Chat</strong>
+                <div class="small" id="chatPrio"></div>
+            </div>
+            <div>
+                <button id="delChatBtn" style="background:transparent;border:none;font-size:18px;cursor:pointer;margin-right:8px;" title="Eliminar conversación">🗑️</button>
+                <button id="closeChatBtn" style="background:transparent;border:none;font-size:18px;cursor:pointer;" title="Cerrar chat">✕</button>
+            </div>
+        </div>
+        <div class="chat-body" id="chatBody"></div>
+        <div class="chat-footer">
+            <input id="messageInput" class="input" placeholder="Escribe tu mensaje..." />
+            <button id="sendBtn" class="send-btn">Enviar</button>
+        </div>
+    </div>
+
+    <div class="modal" id="pubModal">
+        <div class="modal-card">
+            <h3><span id="pubModalTitle">Crear</span> publicación</h3>
+            <form id="pubForm" class="pub-form">
+                <input type="hidden" id="pubId" value=""/>
+                <input type="text" id="pubTitle" placeholder="Título (máx. 12 palabras)" required maxlength="60"/>
+                <textarea id="pubContent" placeholder="Contenido de la publicación (máx. 200 palabras)..." rows="4" required maxlength="1400"></textarea>
+                <div>
+                    <label for="pubImageFile" class="as-btn secondary" style="display:block;text-align:center;margin-top:4px;">Seleccionar imagen</label>
+                    <input type="file" id="pubImageFile" accept="image/*" style="display:none;" required/>
+                    <img id="imagePreview" class="image-preview" alt="Vista previa de la imagen">
+                </div>
+                <input type="url" id="pubLink" placeholder="URL del enlace (opcional)"/>
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+                    <button type="button" id="cancelPubBtn" class="as-btn secondary">Cancelar</button>
+                    <button type="submit" id="submitPubBtn" class="as-btn">Publicar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="confirmModal"><div class="modal-card">
+        <h3>Eliminar conversación</h3>
+        <p class="small">¿Estás seguro de que quieres eliminar permanentemente esta conversación? Esta acción no se puede deshacer.</p>
+        <p class="small">Escribe <strong>ELIMINAR</strong> para confirmar.</p>
+        <input id="confirmInput" class="input" placeholder="ELIMINAR"/>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+            <button id="cancelConfirm" class="as-btn secondary">Cancelar</button>
+            <button id="confirmDelete" class="as-btn">Confirmar</button>
+        </div>
+    </div></div>
+
+    <div id="toast" style="position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#2575fc;color:#fff;padding:8px 12px;border-radius:10px;opacity:0;transition:opacity .2s;"></div>
+
+    <script>
+        /* ---------- BARRA SUPERIOR NUEVA ---------- */
+        const userEmail = localStorage.getItem('currentUserEmail');
+        let userRole = localStorage.getItem('userRole');
+        const menuToggle = document.getElementById('menu-toggle');
+        const headerRight = document.getElementById('header-right');
+
+        menuToggle.addEventListener('click', () => {
+            headerRight.classList.toggle('active');
+            menuToggle.classList.toggle('active');
+        });
+        
+        document.addEventListener('click', (event) => {
+            const isClickInsideMenu = headerRight.contains(event.target);
+            const isClickOnToggle = menuToggle.parentElement.contains(event.target);
+            if (!isClickInsideMenu && !isClickOnToggle && headerRight.classList.contains('active')) {
+                headerRight.classList.remove('active');
+                menuToggle.classList.remove('active');
+            }
+        });
+
+        if (!userEmail) {
+            alert('No has iniciado sesión. Por favor, inicia sesión para acceder.');
+            window.location.href = 'index.html';
+        }
+
+        const userEmailElement = document.getElementById('user-email');
+        const userRoleElement = document.getElementById('user-role');
+        const adminButton = document.getElementById('admin-button');
+        const logoutButtonNew = document.getElementById('logout-button-new');
+        
+        let displayRole = '';
+        const isAdmin = userRole === 'admin';
+        if (isAdmin) {
+            displayRole = 'Administrador';
+        } else if (userRole === 'asesor') {
+            displayRole = 'asesor';
+        } else {
+            displayRole = 'Alumno';
+        }
+
+        userEmailElement.textContent = userEmail;
+        userRoleElement.textContent = displayRole;
+
+        if (isAdmin) {
+            adminButton.classList.remove('hidden');
+        }
+
+        logoutButtonNew.addEventListener('click', () => {
+            localStorage.removeItem('currentUserEmail');
+            localStorage.removeItem('userRole');
+            toast('Cerrando sesión...');
+            setTimeout(() => window.location.href = 'index.html', 600);
+        });
+
+        /* ---------- INICIALIZACIÓN Y DATOS ---------- */
+        const currentUser = {
+            email: localStorage.getItem('currentUserEmail') || '',
+            role: localStorage.getItem('userRole') || ''
+        };
+
+        const designatedAdvisors = ["asesor1@demo.com", "asesor2@demo.com", "alvaro.quiroz@alum.udep.edu.pe"]; 
+
+        if (currentUser.role !== 'asesor' && !designatedAdvisors.includes(currentUser.email)) {
+            alert("Acceso denegado. Esta sección es solo para asesores.");
+            location.href = 'alumno.html';
+        }
+
+        let publications = JSON.parse(localStorage.getItem('alumno_publications') || '[]');
+        let chats = JSON.parse(localStorage.getItem('chats') || '[]');
+        let allAdvisors = JSON.parse(localStorage.getItem('advisors') || '[]');
+        localStorage.setItem('advisors', JSON.stringify(designatedAdvisors));
+        const objectUrls = {};
+
+        /* ---------- FUNCIONES AUXILIARES ---------- */
+        const toastEl = document.getElementById('toast');
+        function toast(msg) {
+            toastEl.textContent = msg;
+            toastEl.style.opacity = '1';
+            setTimeout(() => toastEl.style.opacity = '0', 1800);
+        }
+
+        function escapeHtml(s) {
+            return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        /* ---------- MANEJO DE PUBLICACIONES ---------- */
+        const pubModal = document.getElementById('pubModal');
+        const pubForm = document.getElementById('pubForm');
+        const pubModalTitle = document.getElementById('pubModalTitle');
+        const pubId = document.getElementById('pubId');
+        const pubTitle = document.getElementById('pubTitle');
+        const pubContent = document.getElementById('pubContent');
+        const pubImageFile = document.getElementById('pubImageFile');
+        const imagePreview = document.getElementById('imagePreview');
+        const pubLink = document.getElementById('pubLink');
+        const submitPubBtn = document.getElementById('submitPubBtn');
+        const publicationsList = document.getElementById('publicationsList');
+        const noPubs = document.getElementById('noPubs');
+
+        pubImageFile.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                }
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+
+        document.getElementById('addPubBtn').onclick = () => {
+            pubModalTitle.textContent = 'Crear';
+            submitPubBtn.textContent = 'Publicar';
+            pubForm.reset();
+            pubId.value = '';
+            pubImageFile.required = true;
+            imagePreview.style.display = 'none';
+            pubModal.style.display = 'flex';
+        };
+
+        document.getElementById('cancelPubBtn').onclick = () => {
+            pubModal.style.display = 'none';
+            pubForm.reset();
+            imagePreview.style.display = 'none';
+        };
+
+        function editPublication(id) {
+            const pub = publications.find(p => p.id === id);
+            if (!pub) return;
+            pubModalTitle.textContent = 'Editar';
+            submitPubBtn.textContent = 'Guardar';
+            pubId.value = pub.id;
+            pubTitle.value = pub.title;
+            pubContent.value = pub.content;
+            pubLink.value = pub.link || '';
+            
+            if (pub.image) {
+                imagePreview.src = pub.image;
+                imagePreview.style.display = 'block';
+                pubImageFile.required = false;
+            } else {
+                imagePreview.style.display = 'none';
+                pubImageFile.required = true;
+            }
+            
+            pubModal.style.display = 'flex';
+        }
+
+        function deletePublication(id) {
+            if (!confirm('¿Estás seguro de que quieres eliminar esta publicación?')) return;
+            publications = publications.filter(p => p.id !== id);
+            localStorage.setItem('alumno_publications', JSON.stringify(publications));
+            renderPublications();
+            toast('Publicación eliminada.');
+        }
+
+        function renderPublications() {
+            publications = JSON.parse(localStorage.getItem('alumno_publications') || '[]');
+            publicationsList.innerHTML = '';
+            
+            if (publications.length > 12) {
+                publications = publications.slice(0, 12);
+                localStorage.setItem('alumno_publications', JSON.stringify(publications));
+                toast('Se ha alcanzado el máximo de 12 publicaciones. La publicación más antigua ha sido eliminada.');
+            }
+            
+            if (!publications || publications.length === 0) {
+                noPubs.style.display = 'block';
+                return;
+            }
+            
+            noPubs.style.display = 'none';
+            const arr = publications.slice().reverse();
+            
+            arr.forEach(p => {
+                const el = document.createElement('div');
+                el.className = 'pub-card';
+                const imageUrl = p.image;
+                el.innerHTML = `
+                    ${imageUrl ? `<img src="${imageUrl}" alt="${escapeHtml(p.title)}">` : ''}
+                    <div class="pub-content">
+                        <h4>${escapeHtml(p.title)}</h4>
+                        <p>${escapeHtml(p.content)}</p>
+                        ${p.link ? `<div style="margin-top:6px;"><a href="${escapeHtml(p.link)}" target="_blank" class="small">Ver enlace</a></div>` : ''}
+                        <div class="small" style="margin-top:8px">Por ${escapeHtml(p.author)} · ${new Date(p.date).toLocaleString()}</div>
+                    </div>
+                    <div class="pub-actions">
+                        <button onclick="editPublication('${p.id}')">Editar</button>
+                        <button class="delete" onclick="deletePublication('${p.id}')">Eliminar</button>
+                    </div>
+                `;
+                publicationsList.appendChild(el);
+            });
+        }
+
+        pubForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            
+            const titleWords = pubTitle.value.trim().split(/\s+/).length;
+            const contentWords = pubContent.value.trim().split(/\s+/).length;
+            
+            if (titleWords > 12) {
+                toast('El título no puede tener más de 12 palabras');
+                return;
+            }
+            
+            if (contentWords > 200) {
+                toast('El contenido no puede tener más de 200 palabras');
+                return;
+            }
+            
+            const id = pubId.value;
+            const isEditing = !!id;
+
+            let imageUrl = '';
+            if (pubImageFile.files.length > 0) {
+                const file = pubImageFile.files[0];
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    imageUrl = event.target.result;
+                    processPublication(isEditing, id, imageUrl);
+                };
+                reader.readAsDataURL(file);
+            } else if (isEditing) {
+                const existingPub = publications.find(p => p.id === id);
+                imageUrl = existingPub ? existingPub.image : '';
+                processPublication(isEditing, id, imageUrl);
+            } else {
+                toast('Por favor, sube una imagen.');
+                return;
+            }
+        });
+
+        function processPublication(isEditing, id, imageUrl) {
+            if (isEditing) {
+                const pubIndex = publications.findIndex(p => p.id === id);
+                if (pubIndex !== -1) {
+                    publications[pubIndex].title = pubTitle.value;
+                    publications[pubIndex].content = pubContent.value;
+                    publications[pubIndex].image = imageUrl;
+                    publications[pubIndex].link = pubLink.value;
+                }
+                toast('Publicación actualizada.');
+            } else {
+                const newPub = {
+                    id: 'pub_' + Date.now() + Math.random().toString(36).substring(2, 9),
+                    title: pubTitle.value,
+                    content: pubContent.value,
+                    image: imageUrl,
+                    link: pubLink.value,
+                    author: currentUser.email,
+                    date: Date.now()
+                };
+                publications.unshift(newPub);
+                toast('Publicación creada!');
+            }
+            localStorage.setItem('alumno_publications', JSON.stringify(publications));
+            pubForm.reset();
+            imagePreview.style.display = 'none';
+            pubModal.style.display = 'none';
+            renderPublications();
+        }
+
+        /* ---------- MANEJO DE CONVERSACIONES ---------- */
+        const pendingConvoList = document.getElementById('pendingConvoList');
+        const activeConvoList = document.getElementById('activeConvoList');
+        const noPendingConvos = document.getElementById('noPendingConvos');
+        const noActiveConvos = document.getElementById('noActiveConvos');
+
+        function renderConversations() {
+            chats = JSON.parse(localStorage.getItem('chats') || '[]');
+            pendingConvoList.innerHTML = '';
+            activeConvoList.innerHTML = '';
+
+            const pendingChats = chats.filter(c => c.status === 'pending');
+            const activeChats = chats.filter(c => c.status === 'active');
+
+            if (pendingChats.length === 0) {
+                noPendingConvos.style.display = 'block';
+            } else {
+                noPendingConvos.style.display = 'none';
+                pendingChats.forEach(chat => {
+                    const node = createChatNode(chat);
+                    pendingConvoList.appendChild(node);
+                });
+            }
+
+            if (activeChats.length === 0) {
+                noActiveConvos.style.display = 'block';
+            } else {
+                noActiveConvos.style.display = 'none';
+                activeChats.forEach(chat => {
+                    const node = createChatNode(chat);
+                    activeConvoList.appendChild(node);
+                });
+            }
+        }
+
+        function createChatNode(chat) {
+            const node = document.createElement('div');
+            node.className = 'conv-item';
+            if (chat.priority === 'urgent') node.classList.add('urgent');
+            node.onclick = () => openChat(chat.id);
+            
+            const date = new Date(chat.lastMessageTime || chat.createdAt);
+            const dateStr = date.toLocaleDateString();
+            
+            node.innerHTML = `
+                <div>
+                    <div><strong>${escapeHtml(chat.studentName || 'Anónimo')}</strong></div>
+                    <div class="small">${dateStr}</div>
+                </div>
+                ${chat.unreadCount > 0 ? `<span class="unread-badge" style="background:#2575fc;color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:11px;">${chat.unreadCount}</span>` : ''}
+            `;
+            return node;
+        }
+
+        /* ---------- VENTANA DE CHAT ---------- */
+        const chatWindow = document.getElementById('chatWindow');
+        const chatWith = document.getElementById('chatWith');
+        const chatPrio = document.getElementById('chatPrio');
+        const chatBody = document.getElementById('chatBody');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const closeChatBtn = document.getElementById('closeChatBtn');
+        const delChatBtn = document.getElementById('delChatBtn');
+        const confirmModal = document.getElementById('confirmModal');
+        const confirmInput = document.getElementById('confirmInput');
+        const cancelConfirm = document.getElementById('cancelConfirm');
+        const confirmDelete = document.getElementById('confirmDelete');
+
+        let currentChatId = null;
+
+        function openChat(chatId) {
+            currentChatId = chatId;
+            const chat = chats.find(c => c.id === chatId);
+            if (!chat) return;
+            
+            chatWith.textContent = chat.studentName || 'Anónimo';
+            chatPrio.textContent = chat.priority === 'urgent' ? 'URGENTE' : '';
+            chatPrio.style.color = chat.priority === 'urgent' ? '#ff4757' : '';
+            
+            renderMessages(chat.messages || []);
+            chatWindow.style.display = 'flex';
+            
+            if (chat.unreadCount > 0) {
+                chat.unreadCount = 0;
+                localStorage.setItem('chats', JSON.stringify(chats));
+                renderConversations();
+            }
+        }
+
+        function renderMessages(messages) {
+            chatBody.innerHTML = '';
+            messages.forEach(msg => {
+                const msgEl = document.createElement('div');
+                msgEl.className = `msg ${msg.sender === 'advisor' ? 'me' : 'other'}`;
+                msgEl.innerHTML = `
+                    <div>${escapeHtml(msg.text)}</div>
+                    <div class="msg-time">${new Date(msg.time).toLocaleTimeString()}</div>
+                `;
+                chatBody.appendChild(msgEl);
+            });
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            if (!text || !currentChatId) return;
+            
+            const chat = chats.find(c => c.id === currentChatId);
+            if (!chat) return;
+            
+            const newMessage = {
+                text,
+                sender: 'advisor',
+                time: Date.now()
+            };
+            
+            if (!chat.messages) chat.messages = [];
+            chat.messages.push(newMessage);
+            chat.lastMessageTime = Date.now();
+            chat.status = 'active';
+            
+            localStorage.setItem('chats', JSON.stringify(chats));
+            renderMessages(chat.messages);
+            messageInput.value = '';
+            renderConversations();
+        }
+
+        messageInput.addEventListener('keypress', e => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        sendBtn.addEventListener('click', sendMessage);
+
+        closeChatBtn.addEventListener('click', () => {
+            chatWindow.style.display = 'none';
+            currentChatId = null;
+        });
+
+        delChatBtn.addEventListener('click', () => {
+            confirmModal.style.display = 'flex';
+            confirmInput.value = '';
+        });
+
+        cancelConfirm.addEventListener('click', () => {
+            confirmModal.style.display = 'none';
+        });
+
+        confirmDelete.addEventListener('click', () => {
+            if (confirmInput.value !== 'ELIMINAR') {
+                toast('Por favor, escribe ELIMINAR para confirmar.');
+                return;
+            }
+            
+            chats = chats.filter(c => c.id !== currentChatId);
+            localStorage.setItem('chats', JSON.stringify(chats));
+            confirmModal.style.display = 'none';
+            chatWindow.style.display = 'none';
+            currentChatId = null;
+            renderConversations();
+            toast('Conversación eliminada.');
+        });
+
+        /* ---------- INICIALIZACIÓN ---------- */
+        document.addEventListener('DOMContentLoaded', () => {
+            renderPublications();
+            renderConversations();
+        });
+    </script>
+</body>
+</html>

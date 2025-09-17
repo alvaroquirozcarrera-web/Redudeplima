@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>RedUni2 — Biblioteca Académica</title>
+
+<link crossorigin="anonymous" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" referrerpolicy="no-referrer" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* --- Estilos Generales --- */
+:root {
+  --primary-color: #003366; /* Azul Oscuro UDEP */
+  --secondary-color: #5d78ff; /* Azul Claro/Morado para acentos */
+  --accent-color: #ffc107; /* Amarillo para resaltar */
+  --success-color: #28a745; /* Verde para acciones positivas */
+  --danger-color: #dc3545; /* Rojo para advertencias/eliminar */
+  --warning-color: #ffc107; /* Amarillo para advertencias */
+  --text-dark: #2c3e50;
+  --text-light: #ecf0e1;
+  --bg-light: #f4f7f6;
+  --bg-dark-gradient: linear-gradient(135deg, #0a1128 0%, #153b66 100%);
+  --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  --button-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+  /* ===== INICIO: Variables globales ===== */
+  --bg: #eff6ff;            /* fondo suave con tint azul */
+  --card: #ffffff;
+  --muted: #64748b;         /* gris azulado */
+  --accent: #2563eb;        /* azul moderno (accent principal) */
+  --accent-2: #10b981;      /* verde moderno (estado activo) */
+  --shadow: 0 8px 24px rgba(15,23,42,0.06);
+  --radius: 12px;
+  --sidebar-w:72px;
+  --gap:16px;
+}
+/* ===== FIN: Variables globales ===== */
+
+
+/* ===== INICIO: Reset / base ===== */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Poppins,Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;color:#0f1724;background:var(--bg)}
+img{display:block;max-width:100%}
+/* ===== FIN: Reset / base ===== */
+
+
+/* ===== INICIO: Barra lateral (SIDEBAR) ===== */
+:root {
+  --muted:#6b7280;
+}
+/* REMOVED sidebar styles */
+/* ===== FIN: Barra lateral (SIDEBAR) */
+
+
+/* ===== INICIO: Main y Topbar ===== */
+.main{min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:none;}
+.title{font-size:18px;margin:0;color:#f8fafc}
+.profile{display:flex;align-items:center;gap:10px;position:relative}
+.profile-avatar{width:40px;height:40px;border-radius:999px;object-fit:cover;cursor:pointer}
+.profile-dropdown{position:absolute;right:0;top:58px;background:var(--card);border-radius:10px;box-shadow:0 12px 40px rgba(15,23,42,0.08);display:none;min-width:260px;z-index:9999}
+.profile-dropdown button{display:block;padding:10px 14px;border:none;background:transparent;text-align:left;width:100%;cursor:pointer}
+.profile-dropdown button:hover{background:rgba(37,99,235,0.08);color:var(--accent)}
+/* ===== FIN: Main y Topbar ===== */
+
+
+/* ===== INICIO: Layout centro + columna derecha ===== */
+.layout{display:flex;gap:18px;padding:16px 18px 28px}
+.center-area{flex:1;min-width:0}
+.right-column{display:none;}
+/* ===== FIN: Layout centro + columna derecha ===== */
+
+
+/* ===== INICIO: Grid central (3 columnas) ===== */
+.grid-three{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  grid-auto-rows:auto;
+  gap:var(--gap);
+  align-items:start;
+  padding:10px 0;
+}
+/* ===== FIN: Grid central (3 columnas) ===== */
+
+
+/* ===== INICIO: Tarjetas de ciclo ===== */
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  box-shadow:var(--shadow);
+  transition:transform .28s, box-shadow .28s;
+}
+.card:hover{transform:translateY(-8px);box-shadow:0 20px 40px rgba(15,23,42,0.08)}
+.card-media{height:150px;overflow:hidden;background:linear-gradient(180deg,#eef2ff, #f8fafc)}
+.card-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.card-media img:hover{transform:scale(1.04)}
+.card-body{padding:12px 14px 16px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.card-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-title h2{font-size:16px;margin:0;color:#0f1724}
+.card-icons{display:flex;align-items:center;gap:10px}
+
+/* estado (badge) */
+.badge-estado{
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:999px;
+  font-weight:700;
+  font-size:13px;
+  color:#64748b;
+  background: #f1f5f9;
+  border:1px solid rgba(15,23,42,0.03);
+}
+
+/* cuando está activo */
+.ciclo-card.activo .badge-estado{
+  color: var(--accent-2);
+  background: #ecfdf5;
+  border-color: rgba(16,185,129,0.12);
+  box-shadow: 0 6px 18px rgba(16,185,129,0.06);
+}
+
+/* botón seleccionar */
+.btn-seleccionar{
+  padding:8px 12px;
+  border-radius:10px;
+  border:none;
+  background: linear-gradient(90deg, var(--accent), rgba(99,102,241,0.9));
+  color:white;
+  font-weight:700;
+  cursor:pointer;
+  display:flex;
+  gap:8px;
+  align-items:center;
+  transition:transform .12s, box-shadow .12s;
+}
+.btn-seleccionar:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(37,99,235,0.12)}
+/* ===== FIN: Tarjetas de ciclo ===== */
+
+/* ===== INICIO: Modal ===== */
+.modal{position:fixed;left:0;top:0;width:100%;height:100%;display:none;justify-content:center;align-items:center;background:rgba(2,6,23,0.45);z-index:9999}
+.modal[aria-hidden="false"]{display:flex}
+.modal-panel{width:420px;max-width:92%;background:rgba(255,255,255,0.94);backdrop-filter:blur(6px);border-radius:14px;padding:18px;box-shadow:0 20px 50px rgba(2,6,23,0.36);position:relative}
+.modal-close{position:absolute;right:14px;top:10px;border:none;background:transparent;font-size:22px;cursor:pointer;color:#374151}
+.modal-panel h3{margin:0 0 12px;font-size:18px;color:#0f1724}
+.modal-body{display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:600;color:#374151;font-size:14px}
+select,input[type="file"]{padding:10px;border-radius:8px;border:1px solid #e6e9ef;background:#fff}
+.field.hidden{display:none}
+
+/* acciones modal */
+.actions{display:flex;gap:10px;justify-content:flex-end}
+.btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+.btn.primary{background:linear-gradient(90deg,var(--accent),#7dd3fc);color:white}
+.btn.outline{background:transparent;border:1px solid rgba(15,23,42,0.06);color:#0f1724}
+
+/* estilos para zona de archivos (nuevo) */
+.file-instructions{font-size:13px;color:var(--muted);margin-bottom:6px}
+.file-list{display:flex;flex-direction:column;gap:8px}
+.file-row{display:flex;align-items:center;gap:8px}
+.file-row.required-file input[type="file"]{flex:1}
+.file-row.optional-file{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:rgba(15,23,42,0.02);border:1px dashed rgba(15,23,42,0.03)}
+.file-row.optional-file label{min-width:80px;font-weight:600;color:#374151}
+.file-row .remove-file{background:transparent;border:none;cursor:pointer;padding:6px;border-radius:8px}
+.file-row .remove-file:hover{background:rgba(0,0,0,0.04)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* pequeña ayuda textual */
+.muted{color:var(--muted);font-size:12px}
+.hint-plus{font-weight:700;color:var(--accent)}
+/* ===== FIN: Modal ===== */
+
+
+/* ===== INICIO: Nuevos estilos (timer + link icon + mensajes) ===== */
+.card-extra{margin-top:8px}
+.card-timer{
+  display:block;
+  font-size:13px;
+  color:#0f1724;
+  opacity:0.85;
+  padding:4px 8px;
+  background:rgba(14,165,233,0.04);
+  border-radius:8px;
+  width:max-content;
+}
+
+/* icono-link al costado del badge (oculto por defecto) */
+.badge-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:6px;
+  border-radius:8px;
+  color:var(--accent);
+  background:transparent;
+  text-decoration:none;
+  font-size:14px;
+}
+.badge-link i{font-size:14px}
+
+/* hacer el badge clicable cuando tenga link (cursor) */
+.badge-estado.badge-linkable{ cursor:pointer; text-decoration:underline; text-decoration-thickness:1px; }
+
+/* mensaje pequeño de expirado */
+.card-message{
+  margin-top:6px;
+  color:#b91c1c;
+  font-weight:700;
+  font-size:13px;
+}
+
+/* pequeña animación al activar (opcional) */
+.ciclo-card.activo{ box-shadow: 0 30px 60px rgba(16,185,129,0.06); transform:translateY(-6px) }
+/* ===== FIN: Nuevos estilos (timer + link icon + mensajes) */
+
+
+/* Estilos del Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 2.5rem;
+    background: linear-gradient(90deg, #003366 0%, #1e4a81 100%);
+    color: #ecf0e1;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    border-bottom-left-radius: 15px;
+    border-bottom-right-radius: 15px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+.header-left {
+    display: flex;
+    align-items: center;
+}
+.profile-pic {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-right: 1.2rem;
+    border: 3px solid #ffc107;
+    object-fit: cover;
+}
+.user-info {
+    display: flex;
+    flex-direction: column;
+}
+.user-info span:first-child {
+    font-weight: 700;
+    font-size: 1.1em;
+    color: white;
+}
+.user-info span:last-child {
+    font-size: 0.85em;
+    color: #d0d7e3;
+    margin-top: 3px;
+}
+/* Nuevo estilo para el menú de hamburguesa */
+.menu-options {
+    position: relative;
+    cursor: pointer;
+}
+
+.menu-toggle {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 2rem;
+    cursor: pointer;
+    z-index: 100;
+}
+
+.menu-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 10px;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    padding: 10px;
+    z-index: 60;
+}
+
+.menu-dropdown.active {
+    display: block;
+}
+
+.menu-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 15px;
+    color: #333;
+    text-decoration: none;
+    font-size: 0.9em;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.menu-dropdown-item:hover {
+    background-color: #f0f4f8;
+    color: var(--primary-color);
+}
+
+.menu-dropdown-item i {
+    font-size: 1.2em;
+    color: #999;
+}
+.hidden {
+    display: none !important;
+}
+
+/* Estilos del Footer */
+.footer {
+    background-color: #003366;
+    color: #ffffff;
+    padding: 40px 20px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-top: auto;
+    width: 100%;
+}
+.footer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+.footer-column h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #ffc107;
+    margin-bottom: 15px;
+}
+.footer-column ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.footer-column ul li {
+    margin-bottom: 8px;
+}
+.footer-column ul li a {
+    color: #ffffff;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+.footer-column ul li a:hover {
+    color: #ffc107;
+}
+.footer-bottom {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #2a75d2;
+}
+.footer-bottom p {
+    margin: 0;
+}
+
+/* RESPONSIVE DESIGN */
+@media(max-width:1000px){
+  .grid-three{grid-template-columns:repeat(2,1fr)}
+  .right-column{display:none}
+}
+@media (max-width: 768px) {
+    .header {
+        padding: 1.2rem 1.5rem;
+    }
+    .footer-grid {
+        grid-template-columns: 1fr;
+    }
+    .grid-three{grid-template-columns:1fr}
+}
+
+/* --- Nuevos estilos para el rediseño de tableros --- */
+.intro {
+    padding: 4rem 1rem;
+    text-align: center;
+}
+.intro h1 {
+    font-size: 2.5rem;
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+}
+.intro p {
+    font-size: 1.1rem;
+    color: var(--text-dark);
+    max-width: 700px;
+    margin: 0 auto;
+}
+.ciclo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    padding: 2rem;
+}
+.ciclo-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.ciclo-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+}
+.card-image-container {
+    height: 200px;
+    overflow: hidden;
+    position: relative;
+}
+.card-image-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+.ciclo-card:hover .card-image-container img {
+    transform: scale(1.1);
+}
+.card-content {
+    padding: 1.5rem;
+}
+.card-content h2 {
+    font-size: 1.8rem;
+    color: var(--primary-color);
+    margin: 0 0 0.5rem;
+}
+.card-content .status-badge {
+    display: inline-block;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+.status-badge.inactive {
+    background-color: #ffcdd2;
+    color: #b71c1c;
+}
+.status-badge.active {
+    background-color: #c8e6c9;
+    color: #1b5e20;
+}
+.card-actions {
+    padding: 1rem 1.5rem 1.5rem;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: flex-end;
+}
+.btn-select, .btn-active {
+    padding: 0.8rem 1.5rem;
+    border-radius: 30px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+.btn-select {
+    background: linear-gradient(90deg, #42a5f5, #1976d2);
+    color: white;
+}
+.btn-active {
+    background: linear-gradient(90deg, #66bb6a, #43a047);
+    color: white;
+    text-decoration: none; /* Add this to remove underline for anchor tags */
+}
+.btn-select:hover, .btn-active:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+/* Nuevo diseño de modal */
+.modal-content {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 20px;
+    max-width: 600px;
+    width: 90%;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    position: relative;
+}
+.modal-close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 2rem;
+    cursor: pointer;
+    color: #aaa;
+    transition: color 0.3s ease;
+}
+.modal-close:hover {
+    color: #555;
+}
+.modal-content h3 {
+    font-size: 1.8rem;
+    color: var(--primary-color);
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+.modal-form .form-group {
+    margin-bottom: 1.5rem;
+}
+.modal-form label {
+    display: block;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+.modal-form select, .modal-form input[type="file"] {
+    width: 100%;
+    padding: 0.7rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+.modal-form .file-input-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.modal-form .file-input-group button {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.modal-form .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+.modal-form .btn {
+    padding: 0.8rem 2rem;
+    border-radius: 30px;
+    font-weight: 600;
+}
+.modal-form .btn-primary {
+    background: linear-gradient(90deg, #42a5f5, #1976d2);
+    color: white;
+}
+.modal-form .btn-cancel {
+    background: #eee;
+    color: #333;
+}
+.timer {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  text-align: center;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+<div class="main">
+
+  <header class="header">
+    <div class="header-left">
+        <img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/i/f3bba995-3f5f-4ec0-b186-00f176228ad2/d3d4kwp-1bcd77d7-c6cc-40dc-997a-48b7d00d6134.png/v1/fill/w_713,h_961,q_75,strp/udep_logo_by_migueltrega-d3d4kwp.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIiwic3ViIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl0sIm9iaiI6W1t7InBhdGgiOiIvaS9mM2JiYTk5NS0zZjVmLTRlYzAtYjE4Ni0wMGYxNzYyMjhhZDIvZDNkNGt3cC0xYmNkNzdkNy1jNmNjLTQwZGMtOTk3YS00OGI3ZDAwZDYxMzQucG5nIiwid2lkdGgiOiI8PTcxMyIsImhlaWdodCI6Ijw9OTYxIn1dXX0.RFvJSpCJAF95pmGJAkkfDVn7BOipsSnhG4F2yAcm-Ro" alt="Foto de Perfil" class="profile-pic" id="profile-pic">
+        <div class="user-info">
+            <span>¡Hola, <span id="user-name"></span>!</span>
+            <span><span id="user-role"></span></span>
+        </div>
+    </div>
+    
+    <div class="menu-options" id="menu-options">
+      <button class="menu-toggle" id="menu-toggle">
+        <i class="material-icons">menu</i>
+      </button>
+      <div class="menu-dropdown" id="menu-dropdown">
+        <a href="universidad.html" class="menu-dropdown-item">
+          <i class="material-icons">arrow_back</i>
+          Volver
+        </a>
+        <a href="#" class="menu-dropdown-item hidden" id="admin-link">
+          <i class="material-icons">settings</i>
+          Admin
+        </a>
+        <a href="#" class="menu-dropdown-item" onclick="logout()">
+          <i class="material-icons">exit_to_app</i>
+          Salir
+        </a>
+      </div>
+    </div>
+
+  </header>
+
+<section class="intro">
+  <h1>Biblioteca de Medicina Humana</h1>
+  <p>
+    Bienvenido a la sección de **Medicina Humana**. Un espacio destinado a centralizar materiales que apoyen la formación de futuros profesionales de la salud. Para acceder a la biblioteca, primero debe subir material de sus cursos. Con ello se garantizará un espacio actualizado y colaborativo.
+  </p>
+</section>
+
+<div class="layout">
+  <section class="center-area">
+    <div class="ciclo-grid" id="ciclosGrid">
+      <div class="ciclo-card inactive" data-index="1">
+        <div class="card-image-container">
+          <img alt="Imagen del Ciclo 1" src="https://picsum.photos/600/400?random=1">
+        </div>
+        <div class="card-content">
+          <h2>Ciclo 1</h2>
+          <span class="status-badge inactive">Inactivo</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-select">Seleccionar</button>
+        </div>
+      </div>
+      <div class="ciclo-card inactive" data-index="2">
+        <div class="card-image-container">
+          <img alt="Imagen del Ciclo 2" src="https://picsum.photos/600/400?random=2">
+        </div>
+        <div class="card-content">
+          <h2>Ciclo 2</h2>
+          <span class="status-badge inactive">Inactivo</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-select">Seleccionar</button>
+        </div>
+      </div>
+      <div class="ciclo-card inactive" data-index="3">
+        <div class="card-image-container">
+          <img alt="Imagen del Ciclo 3" src="https://picsum.photos/600/400?random=3">
+        </div>
+        <div class="card-content">
+          <h2>Ciclo 3</h2>
+          <span class="status-badge inactive">Inactivo</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-select">Seleccionar</button>
+        </div>
+      </div>
+      <div class="ciclo-card inactive" data-index="4">
+        <div class="card-image-container">
+          <img alt="Imagen del Ciclo 4" src="https://picsum.photos/600/400?random=4">
+        </div>
+        <div class="card-content">
+          <h2>Ciclo 4</h2>
+          <span class="status-badge inactive">Inactivo</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-select">Seleccionar</button>
+        </div>
+      </div>
+      <div class="ciclo-card inactive" data-index="5">
+        <div class="card-image-container">
+          <img alt="Imagen del Ciclo 5" src="https://picsum.photos/600/400?random=5">
+        </div>
+        <div class="card-content">
+          <h2>Ciclo 5</h2>
+          <span class="status-badge inactive">Inactivo</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-select">Seleccionar</button>
+        </div>
+      </div>
+      <div class="ciclo-card inactive" data-index="6">
+        <div class="card-image-container">
+          <img alt="Imagen del Ciclo 6" src="https://picsum.photos/600/400?random=6">
+        </div>
+        <div class="card-content">
+          <h2>Ciclo 6</h2>
+          <span class="status-badge inactive">Inactivo</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-select">Seleccionar</button>
+        </div>
+      </div>
+      <div class="ciclo-card inactive" data-index="7">
+        <div class="card-image-container">
+          <img alt="Imagen del Ciclo 7" src="https://picsum.photos/600/400?random=7">
+        </div>
+        <div class="card-content">
+          <h2>Ciclo 7</h2>
+          <span class="status-badge inactive">Inactivo</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-select">Seleccionar</button>
+        </div>
+      </div>
+      <div class="ciclo-card inactive" data-index="8">
+        <div class="card-image-container">
+          <img alt="Imagen del Ciclo 8" src="https://picsum.photos/600/400?random=8">
+        </div>
+        <div class="card-content">
+          <h2>Ciclo 8</h2>
+          <span class="status-badge inactive">Inactivo</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-select">Seleccionar</button>
+        </div>
+      </div>
+      <div class="ciclo-card inactive" data-index="9">
+        <div class="card-image-container">
+          <img alt="Imagen del Ciclo 9" src="https://picsum.photos/600/400?random=9">
+        </div>
+        <div class="card-content">
+          <h2>Ciclo 9</h2>
+          <span class="status-badge inactive">Inactivo</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-select">Seleccionar</button>
+        </div>
+      </div>
+      <div class="ciclo-card inactive" data-index="10">
+        <div class="card-image-container">
+          <img alt="Imagen del Ciclo 10" src="https://picsum.photos/600/400?random=10">
+        </div>
+        <div class="card-content">
+          <h2>Ciclo 10</h2>
+          <span class="status-badge inactive">Inactivo</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-select">Seleccionar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer class="footer">
+  <div class="footer-grid">
+      <div class="footer-column">
+          <h3>Nuestras Secciones</h3>
+          <ul>
+              <li><a href="actividades-de-fin-de-semana.html">Actividades de fin de semana</a></li>
+              <li><a href="proyectos-de-startup.html">Proyectos de Startup</a></li>
+              <li><a href="bolsas-de-practicas.html">Bolsas de prácticas</a></li>
+              <li><a href="chatbot-academico.html">Chatbot Académico</a></li>
+              <li><a href="solicitudes-de-mentorias.html">Solicitudes de Mentorías</a></li>
+              <li><a href="reduni2.html">Bibliotecas Académicas</a></li>
+              <li><a href="nuestros-aliados.html">Nuestros aliados</a></li>
+              <li><a href="oportunidades.html">Oportunidades</a></li>
+              <li><a href="reduni2.html">Tablero</a></li>
+          </ul>
+      </div>
+      <div class="footer-column">
+          <h3>Enlaces UDEP</h3>
+          <ul>
+              <li><a href="https://siga.udep.edu.pe/login.htm" target="_blank">SIGA</a></li>
+              <li><a href="https://udep.instructure.com/" target="_blank">Canvas</a></li>
+              <li><a href="https://www.udep.edu.pe/" target="_blank">Página web UDEP</a></li>
+              <li><a href="https://www.udep.edu.pe/biblioteca/" target="_blank">Biblioteca UDEP</a></li>
+              <li><a href="https://www.udep.edu.pe/ingenieria/" target="_blank">Ingeniería UDEP</a></li>
+          </ul>
+      </div>
+      <div class="footer-column">
+          <h3>Redes Sociales</h3>
+          <ul>
+              <li><a href="https://www.instagram.com/elsentimientoguinda/" target="_blank">El Sentimiento Guinda</a></li>
+              <li><a href="https://www.instagram.com/univasudep_lima/" target="_blank">UNIVAS UDEP Lima</a></li>
+          </ul>
+      </div>
+      <div class="footer-column">
+          <h3>Contacto</h3>
+          <ul>
+              <li><a href="mailto:alvaro.quiroz@alum.udep.edu.pe">alvaro.quiroz@alum.udep.edu.pe</a></li>
+          </ul>
+      </div>
+  </div>
+  <div class="footer-bottom">
+      <p>&copy; 2024 redUni2. Todos los derechos reservados.</p>
+  </div>
+</footer>
+
+</div>
+<div aria-hidden="true" class="modal" id="modal">
+  <div class="modal-content">
+    <span class="modal-close" id="modalClose">&times;</span>
+    <h3>Subir material — <span id="modalCiclo">Ciclo ?</span></h3>
+    <form class="modal-form" id="uploadForm">
+      <div class="form-group">
+        <label for="selectCurso">1) Selecciona el curso</label>
+        <select id="selectCurso" required>
+          <option value="">-- Seleccionar curso --</option>
+          <option value="curso1">Curso 1</option>
+          <option value="curso2">Curso 2</option>
+          <option value="curso3">Curso 3</option>
+          <option value="curso4">Curso 4</option>
+          <option value="curso5">Curso 5</option>
+          <option value="curso6">Curso 6</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="selectTipo">2) Tipo de material</label>
+        <select id="selectTipo" required>
+          <option value="">-- Seleccionar tipo --</option>
+          <option value="trabajo">Trabajo</option>
+          <option value="examen">Examen</option>
+          <option value="control">Control</option>
+          <option value="apuntes">Apuntes</option>
+          <option value="ejercicios">Ejercicios resueltos</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label>3) Subir archivos</label>
+        <div id="fileInputsContainer">
+          <div class="file-input-group">
+            <input type="file" class="file-input" required>
+            <button type="button" class="btn-remove hidden">Remover</button>
+          </div>
+        </div>
+        <button type="button" id="addFileBtn" class="btn btn-outline" style="margin-top: 10px;">
+          <i class="fa fa-plus"></i> Añadir archivo
+        </button>
+      </div>
+      
+      <div class="actions">
+        <button type="button" class="btn btn-cancel" id="btnCancelar">Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="btnGuardar">
+          <i class="fa fa-save"></i> Guardar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+  // Función para cerrar la sesión
+function logout() {
+    // Elimina los datos de la sesión del localStorage
+    localStorage.removeItem('currentUserEmail');
+    localStorage.removeItem('currentUserName');
+    localStorage.removeItem('userRole');
+
+    // Redirige al usuario a la página de inicio de sesión
+    window.location.href = 'index.html';
+}
+
+// Lógica de JavaScript
+const userEmail = localStorage.getItem('currentUserEmail');
+const userName = localStorage.getItem('currentUserName');
+const userRole = localStorage.getItem('userRole');
+const menuToggle = document.getElementById('menu-toggle');
+const menuDropdown = document.getElementById('menu-dropdown');
+
+// Toggle del menú hamburguesa en pantallas pequeñas
+menuToggle.addEventListener('click', () => {
+    menuDropdown.classList.toggle('active');
+});
+
+// Cerrar el menú si se hace clic fuera de él
+document.addEventListener('click', (e) => {
+    const menuOptions = document.getElementById('menu-options');
+    if (!menuOptions.contains(e.target) && menuDropdown.classList.contains('active')) {
+        menuDropdown.classList.remove('active');
+    }
+});
+
+// Redireccionar si no hay sesión
+if (!userEmail) {
+    alert('No has iniciado sesión. Por favor, inicia sesión para acceder.');
+    window.location.href = 'index.html';
+}
+
+// Determinar el rol para mostrar en la interfaz
+let userRoleText;
+const isAdmin = userRole === 'admin';
+if (isAdmin) {
+    userRoleText = 'Administrador';
+} else if (userRole === 'asesor') {
+    userRoleText = 'Asesor';
+} else {
+    userRoleText = 'Alumno';
+}
+
+// Elementos del DOM
+const userNameElement = document.getElementById('user-name');
+const userRoleElement = document.getElementById('user-role');
+const adminLink = document.getElementById('admin-link');
+
+// Actualizar la información del perfil en el encabezado
+userNameElement.textContent = userName;
+userRoleElement.textContent = userRoleText;
+
+// Mostrar el enlace de administración solo si el usuario es un admin
+if (isAdmin) {
+    adminLink.classList.remove('hidden');
+}
+
+
+// --- Nueva Lógica de la Biblioteca con temporizador ---
+document.addEventListener('DOMContentLoaded', () => {
+    const modal = document.getElementById('modal');
+    const modalClose = document.getElementById('modalClose');
+    const btnCancelar = document.getElementById('btnCancelar');
+    const modalCiclo = document.getElementById('modalCiclo');
+    const ciclosGrid = document.getElementById('ciclosGrid');
+    const uploadForm = document.getElementById('uploadForm');
+    const fileInputsContainer = document.getElementById('fileInputsContainer');
+    const addFileBtn = document.getElementById('addFileBtn');
+
+    let cicloActualCard = null;
+    const timers = {}; // Almacena los intervalos de los temporizadores
+
+    const activateCard = (card, cicloIndex) => {
+        // Cambiar el estado del tablero a "Activo"
+        card.classList.remove('inactive');
+        card.classList.add('active');
+
+        // Actualizar badge y botón
+        const statusBadge = card.querySelector('.status-badge');
+        statusBadge.textContent = 'Activo';
+        statusBadge.classList.remove('inactive');
+        statusBadge.classList.add('active');
+
+        let btn = card.querySelector('.btn-select');
+        if (btn) {
+            const newBtn = document.createElement('a');
+            newBtn.textContent = 'Ver Material';
+            newBtn.href = `ciclosm.html?ciclo=${cicloIndex}`;
+            newBtn.classList.add('btn', 'btn-active');
+            btn.parentNode.replaceChild(newBtn, btn);
+        }
+    };
+    
+    const deactivateCard = (card, cicloIndex) => {
+        card.classList.remove('active');
+        card.classList.add('inactive');
+
+        const statusBadge = card.querySelector('.status-badge');
+        statusBadge.textContent = 'Inactivo';
+        statusBadge.classList.remove('active');
+        statusBadge.classList.add('inactive');
+
+        let btn = card.querySelector('.btn-active');
+        if (btn) {
+            const newBtn = document.createElement('button');
+            newBtn.textContent = 'Seleccionar';
+            newBtn.classList.add('btn', 'btn-select');
+            btn.parentNode.replaceChild(newBtn, btn);
+        }
+
+        const timerDisplay = card.querySelector('.timer');
+        if (timerDisplay) {
+            timerDisplay.remove();
+        }
+
+        localStorage.removeItem(`timer_${cicloIndex}_${userName}`);
+        clearInterval(timers[cicloIndex]);
+        delete timers[cicloIndex];
+    };
+
+    const startTimer = (card, cicloIndex, durationInMinutes = 5) => {
+        const endTime = Date.now() + durationInMinutes * 60 * 1000;
+        localStorage.setItem(`timer_${cicloIndex}_${userName}`, endTime);
+
+        let timerDisplay = card.querySelector('.timer');
+        if (!timerDisplay) {
+            timerDisplay = document.createElement('div');
+            timerDisplay.classList.add('timer');
+            card.querySelector('.card-content').appendChild(timerDisplay);
+        }
+
+        const updateTimer = () => {
+            const timeLeft = endTime - Date.now();
+            if (timeLeft <= 0) {
+                deactivateCard(card, cicloIndex);
+                return;
+            }
+
+            const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+            timerDisplay.textContent = `Tiempo restante: ${minutes}m ${seconds}s`;
+        };
+
+        timers[cicloIndex] = setInterval(updateTimer, 1000);
+        updateTimer();
+    };
+
+    const initializeCards = () => {
+        document.querySelectorAll('.ciclo-card').forEach(card => {
+            const cicloIndex = card.dataset.index;
+            const savedEndTime = localStorage.getItem(`timer_${cicloIndex}_${userName}`);
+
+            if (savedEndTime) {
+                const endTime = parseInt(savedEndTime, 10);
+                if (endTime > Date.now()) {
+                    // Activate card and restart timer from where it left off
+                    activateCard(card, cicloIndex);
+                    const durationInMinutes = (endTime - Date.now()) / (60 * 1000);
+                    startTimer(card, cicloIndex, durationInMinutes);
+                } else {
+                    deactivateCard(card, cicloIndex);
+                }
+            }
+        });
+    };
+    
+    // Abrir modal al hacer clic en "Seleccionar"
+    ciclosGrid.addEventListener('click', (e) => {
+        const btnSelect = e.target.closest('.btn-select');
+        if (btnSelect) {
+            cicloActualCard = btnSelect.closest('.ciclo-card');
+            const cicloIndex = cicloActualCard.dataset.index;
+            modalCiclo.textContent = `Ciclo ${cicloIndex}`;
+            modal.setAttribute('aria-hidden', 'false');
+        }
+    });
+
+    // Cerrar modal
+    modalClose.addEventListener('click', () => {
+        modal.setAttribute('aria-hidden', 'true');
+        uploadForm.reset();
+    });
+    btnCancelar.addEventListener('click', () => {
+        modal.setAttribute('aria-hidden', 'true');
+        uploadForm.reset();
+    });
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            modal.setAttribute('aria-hidden', 'true');
+            uploadForm.reset();
+        }
+    });
+
+    // Añadir campo de archivo
+    addFileBtn.addEventListener('click', () => {
+        const newGroup = document.createElement('div');
+        newGroup.className = 'file-input-group';
+        newGroup.innerHTML = `
+            <input type="file" class="file-input" required>
+            <button type="button" class="btn-remove">Remover</button>
+        `;
+        fileInputsContainer.appendChild(newGroup);
+    });
+
+    // Remover campo de archivo
+    fileInputsContainer.addEventListener('click', (e) => {
+        if (e.target.classList.contains('btn-remove')) {
+            const group = e.target.closest('.file-input-group');
+            if (group) {
+                group.remove();
+            }
+        }
+    });
+
+    // Lógica de envío del formulario
+    uploadForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        // Simular guardado
+        setTimeout(() => {
+            if (cicloActualCard) {
+                const cicloIndex = cicloActualCard.dataset.index;
+                activateCard(cicloActualCard, cicloIndex);
+                startTimer(cicloActualCard, cicloIndex, 5); // 5 minutos de duración
+            }
+
+            // Cerrar modal y resetear el formulario
+            modal.setAttribute('aria-hidden', 'true');
+            uploadForm.reset();
+            const fileInputs = fileInputsContainer.querySelectorAll('.file-input-group');
+            fileInputs.forEach((input, index) => {
+                if (index > 0) input.remove();
+            });
+            console.log("Material subido exitosamente.");
+
+        }, 1000);
+    });
+
+    initializeCards();
+});
+</script>
+</body>
+</html>

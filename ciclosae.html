@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ciclos - Biblioteca Administración de Empresas</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/icon?family=Material-Icons" rel="stylesheet">
+
+<style>
+  :root {
+    --primary:#003366;
+    --muted:#64748b;
+    --accent:#ffc107;
+    --card-shadow:0 10px 30px rgba(15,23,42,0.06);
+
+    /* --- Nuevas variables del pie de página --- */
+    --primary-color: #003366; /* Azul Oscuro UDEP */
+    --secondary-color: #5d78ff; /* Azul Claro/Morado para acentos */
+    --accent-color: #ffc107; /* Amarillo para resaltar */
+    --footer-bg: var(--primary-color);
+    --footer-text-color: #ffffff;
+    --footer-link-color: var(--accent-color);
+    --footer-divider-color: #2a75d2;
+    --spacing: 20px;
+  }
+  * { box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif }
+  body { background:linear-gradient(135deg,#f0f4ff,#e6e9f0);color:#0f1724;min-height:100vh;display:flex;flex-direction:column }
+
+  /* header */
+  .header { display:flex;justify-content:space-between;align-items:center;padding:1rem 1.6rem;background:linear-gradient(90deg,var(--primary),#1e4a81);color:#fff;position:sticky;top:0;z-index:90 }
+  .header-left { display:flex;align-items:center;gap:12px }
+  .profile-pic { width:46px;height:46px;border-radius:50%;border:3px solid var(--accent);object-fit:cover }
+  .header-right { position: relative; } /* Para posicionar el menú desplegable */
+
+  /* Estilos del menú formal */
+  .menu-toggle-btn {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 8px;
+  }
+  .dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    list-style: none;
+    padding: 8px 0;
+    margin-top: 10px;
+    z-index: 100;
+    min-width: 150px;
+  }
+  .dropdown-menu.active {
+    display: block;
+  }
+  .dropdown-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+  }
+  .dropdown-menu-item:hover {
+    background-color: #f0f4ff;
+  }
+  .dropdown-menu-item .icon {
+    width: 20px;
+    text-align: center;
+  }
+  
+  /* layout */
+  .wrap { display:flex;gap:18px;align-items:flex-start;padding:18px;flex:1 }
+  .sidebar { width:72px;display:flex;flex-direction:column;gap:12px;align-items:center;padding-top:12px }
+  .sb-btn { width:56px;height:56px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:var(--card-shadow);cursor:pointer;border:none }
+  .content { flex:1;min-width:0 }
+
+  .hero { background:#fff;padding:18px;border-radius:14px;margin-bottom:16px;box-shadow:var(--card-shadow) }
+  .hero h1 { font-size:1.5rem;color:var(--primary);margin-bottom:6px }
+  .hero p { color:var(--muted);font-size:.95rem }
+
+  /* section / cards */
+  #ciclos-container { display:flex;flex-direction:column;gap:18px }
+  .course-section { background:#fff;padding:14px;border-radius:12px;box-shadow:var(--card-shadow);position:relative }
+  .course-section.hidden { display:none !important }
+  .course-section h2 { font-size:1.15rem;color:var(--primary);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center }
+  .courses-container { display:block }
+
+  /* subsection grid: multi-column responsive (hasta 5 columnas) */
+  .subsection-grid {
+    display: grid;
+    /* Se usa auto-fill con un tamaño fijo para que las tarjetas no se estiren */
+    grid-template-columns: repeat(auto-fill, 240px);
+    gap: 12px;
+    align-items: start;
+  }
+
+  /* Nuevos estilos para la tarjeta de publicación (mejora de diseño) */
+  .pub-card {
+    background:#fff;
+    border-radius:12px;
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid #e2e8f0;
+    height: 100%; /* Para que el footer se alinee abajo */
+  }
+  .pub-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  }
+  .pub-title { 
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 1rem;
+    line-height: 1.3;
+    /* Multiline ellipsis */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;  
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pub-email-container {
+      /* Permite que textos largos como emails se rompan y ajusten al contenedor */
+      word-break: break-all;
+  }
+  .pub-actions { display:flex;gap:6px;align-items:center }
+  .icon-btn { background:transparent;border:none;color:#6b7280;font-size:0.95rem;cursor:pointer;padding:6px;border-radius:6px }
+  .icon-btn:hover { color:#111827;background:rgba(0,0,0,0.04)}
+  .countdown { font-size:.85rem;color:#b91c1c;font-weight:700 }
+
+  /* modal */
+  .modal { display:none;position:fixed;inset:0;justify-content:center;align-items:center;background:rgba(2,6,23,0.45);z-index:120 }
+  .modal.open { display:flex }
+  .modal-panel { width:520px;background:#fff;border-radius:12px;padding:16px;box-shadow:0 20px 40px rgba(2,6,23,0.18) }
+  label { font-weight:600;margin-top:8px;display:block }
+  input[type=text], select, input[type=file] { width:100%;padding:8px;border-radius:8px;border:1px solid #e6e9ef;margin-top:6px }
+  .actions { display:flex;justify-content:flex-end;gap:8px;margin-top:12px }
+  .btn-primary { background:linear-gradient(90deg,#2575fc,#6a11cb);color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer }
+  .btn-ghost { border:1px solid #e6e9ef;background:transparent;padding:8px 12px;border-radius:8px;cursor:pointer }
+
+  .single-banner { background:#fff7e6;border:1px solid #ffecb3;padding:10px;border-radius:8px;color:#5a3b00;margin-bottom:12px;text-align:center;font-weight:600 }
+
+  /* Pie de página */
+  .footer {
+    background-color: var(--primary);
+    color: var(--footer-text-color);
+    padding: 20px 40px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-top: auto;
+    width: 100%;
+    font-family: 'Poppins', sans-serif;
+  }
+  .footer-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .footer-column {
+    flex-grow: 1;
+    min-width: 200px;
+  }
+  .footer-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .footer-logo img {
+    height: 50px;
+  }
+  .footer-logo p {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .footer-column h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 15px;
+  }
+  .footer-column ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .footer-column ul li {
+    margin-bottom: 8px;
+  }
+  .footer-column ul li a {
+    color: var(--footer-text-color);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .footer-column ul li a:hover {
+    color: var(--accent);
+  }
+  .footer-bottom {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--footer-divider-color);
+  }
+  .footer-bottom p {
+    margin: 0;
+  }
+
+  /* Admin Panel specific styles */
+  #adminPanel {
+    width: 90%;
+    max-width: 900px;
+  }
+  #adminPanel .modal-panel {
+    width: 100%;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .admin-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+    align-items: flex-end;
+  }
+  .admin-filters > div {
+    flex: 1;
+    min-width: 150px;
+  }
+  .admin-filters input, .admin-filters select {
+    width: 100%;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #e6e9ef;
+  }
+  .admin-table-container {
+    overflow-y: auto;
+    flex: 1;
+    border: 1px solid #e6e9ef;
+    border-radius: 8px;
+  }
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .admin-table th, .admin-table td {
+    padding: 10px;
+    border-bottom: 1px solid #e6e9ef;
+    text-align: left;
+  }
+  .admin-table th {
+    background-color: #f8fafc;
+    position: sticky;
+    top: 0;
+    font-size: 0.9rem;
+    color: var(--primary);
+  }
+  .admin-table tbody tr:hover {
+    background-color: #f0f4ff;
+  }
+  .admin-table td {
+    font-size: 0.85rem;
+  }
+
+  /* Media Queries */
+  @media(max-width:900px){
+    .wrap { flex-direction:column }
+    .sidebar { order:2;flex-direction:row;width:100%;justify-content:center }
+    .content { order:1 }
+  }
+  @media (max-width: 768px) {
+    .footer-grid {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 20px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <img class="profile-pic" src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/i/f3bba995-3f5f-4ec0-b186-00f176228ad2/d3d4kwp-1bcd77d7-c6cc-40dc-997a-48b7d00d6134.png" alt="logo">
+    <div>
+      <div style="font-weight:700">¡Hola, <span id="user-name">Estudiante</span>!</div>
+      <div style="font-size:.9rem;color:#dbeafe">Administración de Empresas</div>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <button id="menu-toggle-btn" class="menu-toggle-btn">
+      <i class="fa fa-bars"></i>
+    </button>
+    <ul id="dropdown-menu" class="dropdown-menu">
+      <li><a href="bibliotecaadministraciondeempresas.html" class="dropdown-menu-item"><span class="icon"><i class="fa fa-arrow-left"></i></span> Volver</a></li>
+      <li><button id="add-btn" class="dropdown-menu-item" style="border:none; background:none; cursor:pointer;"><span class="icon"><i class="fa fa-plus"></i></span> Agregar</button></li>
+      <li id="admin-panel-li" style="display: none;"><button id="admin-panel-btn" class="dropdown-menu-item" style="border:none; background:none; cursor:pointer; color: #dc3545;"><span class="icon"><i class="fa fa-user-shield"></i></span> Panel Admin</button></li>
+      <li><button id="logout-btn" class="dropdown-menu-item" style="border:none; background:none; cursor:pointer;"><span class="icon"><i class="fa fa-sign-out-alt"></i></span> Salir</button></li>
+    </ul>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside class="sidebar" aria-label="Sidebar">
+    <button class="sb-btn" title="Inicio"><i class="fa fa-house"></i></button>
+    <button class="sb-btn" title="Comunidad"><i class="fa fa-comments"></i></button>
+    <button class="sb-btn" title="Compartir"><i class="fa fa-cloud-arrow-up"></i></button>
+    <button class="sb-btn" title="Contacto"><i class="fa fa-envelope"></i></button>
+  </aside>
+
+  <main class="content">
+    <div class="hero">
+      <h1>Biblioteca — Ciclos Administración de Empresas</h1>
+      <p>Bienvenido. Aquí podrás encontrar y subir material de cualquier materia.</p>
+    </div>
+
+    <div id="single-banner-area"></div>
+    <div id="ciclos-container"></div>
+
+    <footer class="footer">
+      <div class="footer-grid">
+        <div class="footer-column">
+          <h3>Nuestras Secciones</h3>
+          <ul>
+            <li><a href="#">Actividades de fin de semana</a></li>
+            <li><a href="#">Proyectos de Startup</a></li>
+            <li><a href="#">Bolsas de prácticas</a></li>
+            <li><a href="#">Chatbot Académico</a></li>
+            <li><a href="#">Solicitudes de Mentorías</a></li>
+            <li><a href="#">Bibliotecas Académicas</a></li>
+            <li><a href="#">Nuestros aliados</a></li>
+            <li><a href="#">Oportunidades</a></li>
+            <li><a href="#">Tablero</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Enlaces UDEP</h3>
+          <ul>
+            <li><a href="#">SIGA</a></li>
+            <li><a href="#">Canvas</a></li>
+            <li><a href="#">Página web UDEP</a></li>
+            <li><a href="#">Biblioteca UDEP</a></li>
+            <li><a href="#">Ingeniería UDEP</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Redes Sociales</h3>
+          <ul>
+            <li><a href="#">El Sentimiento Guinda</a></li>
+            <li><a href="#">UNIVAS UDEP Lima</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Contacto</h3>
+          <ul>
+            <li><a href="mailto:alvaro.quiroz@alum.udep.edu.pe">alvaro.quiroz@alum.udep.edu.pe</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2024 redUni2. Todos los derechos reservados.</p>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-panel">
+    <button id="modalClose" style="float:right;background:transparent;border:none;font-size:20px;cursor:pointer">&times;</button>
+    <h3 id="modalTitle">Nueva publicación</h3>
+
+    <label for="modal-curso">Curso (obligatorio)</label>
+    <input id="modal-curso" type="text" placeholder="Ej.: Anatomía I">
+
+    <label for="modal-categoria">Categoría</label>
+    <select id="modal-categoria">
+      <option value="trabajos">Trabajos</option>
+      <option value="examenes">Exámenes</option>
+      <option value="controles">Controles</option>
+      <option value="apuntes">Apuntes</option>
+      <option value="ejercicios">Ejercicios Resueltos</option>
+    </select>
+
+    <label for="modal-file">Archivo PDF (obligatorio)</label>
+    <input id="modal-file" type="file" accept="application/pdf">
+
+    <div class="actions">
+      <button id="cancelModal" class="btn-ghost">Cancelar</button>
+      <button id="saveModal" class="btn-primary">Guardar</button>
+    </div>
+    <small style="display:block;margin-top:8px;color:#64748b">Nota: la publicación requiere Curso + PDF. El autor se asigna automáticamente y la publicación desaparecerá a los 2 minutos.</small>
+  </div>
+</div>
+
+<div class="modal" id="adminPanel">
+  <div class="modal-panel">
+    <button id="adminPanelClose" style="float:right;background:transparent;border:none;font-size:20px;cursor:pointer">&times;</button>
+    <h3 id="adminPanelTitle">Panel de Administración de Accesos</h3>
+    <small style="color:#b91c1c;margin-bottom:12px;">* Este historial es un registro local y no es un registro global de todos los usuarios.</small>
+
+    <div class="admin-filters">
+      <div>
+        <label for="admin-year">Año</label>
+        <select id="admin-year"></select>
+      </div>
+      <div>
+        <label for="admin-month">Mes</label>
+        <select id="admin-month"></select>
+      </div>
+      <div>
+        <label for="admin-search">Buscar por nombre o correo</label>
+        <input id="admin-search" type="text" placeholder="Ej.: Juan o juan@udep.pe">
+      </div>
+      <div>
+        <button id="admin-apply-filter" class="btn-primary" style="padding: 10px 14px;">Aplicar</button>
+      </div>
+    </div>
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <button id="export-excel-btn" class="btn-primary">Exportar a Excel</button>
+      <button id="delete-history-btn" class="btn-ghost" style="color:#b91c1c">Eliminar Historial</button>
+    </div>
+
+    <div class="admin-table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Email</th>
+            <th>Año</th>
+            <th>Mes</th>
+            <th>Semana del Mes</th>
+            <th>Accesos</th>
+          </tr>
+        </thead>
+        <tbody id="admin-table-body">
+          </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ====== Verificación de sesión (Añadido) ====== */
+if (!localStorage.getItem('currentUserEmail')) {
+    window.location.replace('index.html');
+}
+
+/* ====== Config ====== */
+const NUM_CICLOS = 10;
+const CICLO_PREFIX = 'ciclo';
+const CATEGORIES = [
+  {id:'trabajos',title:'Trabajos'},
+  {id:'examenes',title:'Exámenes'},
+  {id:'controles',title:'Controles'},
+  {id:'apuntes',title:'Apuntes'},
+  {id:'ejercicios',title:'Ejercicios Resueltos'}
+];
+const MONTH_NAMES = ["", "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const STORAGE_KEY = 'ciclos_publications_ade';
+const HISTORY_KEY = 'admin_access_history_ade'; 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Nueva clave para el historial de accesos
+const AUTO_DELETE_MS = 2 * 60 * 1000; // 2 minutos
+
+/* Usuario (desde la página anterior) */
+const currentUserEmail = localStorage.getItem('currentUserEmail') || localStorage.getItem('userEmail') || '';
+const currentUserName  = localStorage.getItem('currentUserName')  || localStorage.getItem('userName') || 'Estudiante';
+const currentUserRole  = localStorage.getItem('userRole') || ''; // 'admin'
+const isAdmin = currentUserRole === 'admin';
+document.getElementById('user-name').textContent = currentUserName;
+console.log(`Rol de usuario: "${currentUserRole}", Es admin: ${isAdmin}`);
+
+/* util */
+const idGen = ()=> 'id-'+Math.random().toString(36).slice(2,10);
+const todayISO = ()=> new Date().toISOString().slice(0,10);
+const nowMs = ()=> Date.now();
+function isoToDisplay(iso){ if(!iso) return ''; const p = iso.split('-'); if(p.length===3) return `${p[2]}/${p[1]}/${p[0]}`; return iso; }
+function esc(s){ return String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>', '&gt;'); }
+function getWeekOfMonth(d) {
+    const date = d.getDate();
+    return Math.ceil(date / 7);
+}
+// Nueva función para convertir archivo a Base64 (soluciona problema de descarga)
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+    });
+}
+
+
+/* store load/save */
+function loadStore(){ try{ const raw = localStorage.getItem(STORAGE_KEY); return raw?JSON.parse(raw):{} }catch(e){ return {} } }
+function saveStore(s){ 
+  try{ 
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); 
+  } catch(e) { 
+    // Se elimina la alerta para el usuario final. El error se puede ver en la consola.
+    console.error('Error guardando en localStorage:', e);
+  } 
+}
+let store = loadStore();
+
+/* History load/save */
+function loadHistory(){ try{ const raw = localStorage.getItem(HISTORY_KEY); return raw?JSON.parse(raw):[] }catch(e){ return [] } }
+function saveHistory(h){ try{ localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); }catch(e){ console.error('Error guardando historial de accesos:', e); } }
+let accessHistory = loadHistory();
+
+/* limpiar publicaciones vencidas al iniciar */
+function purgeExpiredFromStore(){
+  const now = Date.now();
+  let changed = false;
+  for(const cycle of Object.keys(store)){
+    for(const cat of Object.keys(store[cycle] || {})){
+      const arr = store[cycle][cat];
+      const kept = arr.filter(p => {
+        const createdMs = p.createdMs || Date.parse(p.dateISO || '') || 0;
+        const age = now - createdMs;
+        return !(createdMs && age > AUTO_DELETE_MS);
+      });
+      if (kept.length !== arr.length) {
+        store[cycle][cat] = kept;
+        changed = true;
+      }
+    }
+  }
+  if (changed) saveStore(store);
+}
+
+/* schedule auto-delete for a publication (if remaining >0) */
+const scheduledTimeouts = {}; // key = pubId -> timeoutId
+function scheduleAutoDeleteFor(pub){
+  const createdMs = pub.createdMs || Date.parse(pub.dateISO || '') || 0;
+  if (!createdMs) return;
+
+  const remaining = AUTO_DELETE_MS - (Date.now() - createdMs);
+  const key = pub.id;
+  if (remaining <= 0) {
+    // expired now -> remove immediately
+    autoRemovePublication(pub.cycle, pub.category, pub.id);
+    return;
+  }
+  if (scheduledTimeouts[key]) clearTimeout(scheduledTimeouts[key]);
+  scheduledTimeouts[key] = setTimeout(()=>{
+    autoRemovePublication(pub.cycle, pub.category, pub.id);
+    delete scheduledTimeouts[key];
+  }, remaining);
+}
+
+/* auto remove (bypass admin check) */
+function autoRemovePublication(cycle, category, pubId){
+  const arr = (store[cycle] && store[cycle][category]) ? store[cycle][category] : [];
+  const idx = arr.findIndex(x=>x.id===pubId);
+  if (idx === -1) return;
+  arr.splice(idx,1);
+  saveStore(store);
+  renderAll(currentSingleCycle);
+}
+
+/* add publication */
+function addPublication(cycle, pub){
+  if (!store[cycle]) store[cycle] = {};
+  if (!store[cycle][pub.category]) store[cycle][pub.category] = [];
+  store[cycle][pub.category].unshift(pub); // add to top
+  saveStore(store);
+  scheduleAutoDeleteFor(pub);
+}
+
+/* delete publication */
+function deletePub(cycle, category, pubId) {
+    const arr = (store[cycle] && store[cycle][category]) ? store[cycle][category] : [];
+    const idx = arr.findIndex(p => p.id === pubId);
+    if (idx !== -1) {
+        arr.splice(idx, 1);
+        saveStore(store);
+        renderAll(currentSingleCycle);
+    }
+}
+
+/* render */
+const container = document.getElementById('ciclos-container');
+const singleBannerArea = document.getElementById('single-banner-area');
+function renderAll(requestedCycle = null){
+  container.innerHTML = '';
+  const cyclesToRender = requestedCycle ? [requestedCycle] : Array.from({length: NUM_CICLOS}, (_, i) => CICLO_PREFIX + (i + 1));
+  
+  cyclesToRender.forEach(cid => {
+    const section = document.createElement('section');
+    section.className='course-section';
+    section.id = cid;
+    const cycleNumber = cid.replace(CICLO_PREFIX, '');
+    const h2 = document.createElement('h2');
+    h2.innerHTML = `<span>Ciclo ${cycleNumber}</span><span style="font-size:.85rem;color:${'#64748b'}"> — contenido independiente</span>`;
+    section.appendChild(h2);
+
+    // for each category, show title + grid
+    CATEGORIES.forEach(cat=>{
+      const catWrap = document.createElement('div');
+      catWrap.style.marginBottom = '12px';
+      const catHeader = document.createElement('div');
+      catHeader.style.margin = '6px 0 8px 0';
+      catHeader.innerHTML = `<strong style="color:#0f1724">${cat.title}</strong>`;
+      catWrap.appendChild(catHeader);
+      const grid = document.createElement('div');
+      grid.className = 'subsection-grid';
+
+      const pubs = (store[cid] && store[cid][cat.id]) ? store[cid][cat.id].slice() : []; // ensure we have an array to work on
+      pubs.sort((a,b)=> (b.createdMs || Date.parse(b.dateISO||'')) - (a.createdMs || Date.parse(a.dateISO||'')));
+
+      pubs.forEach(pub => {
+        const canEditOrDelete = isAdmin || (pub.authorEmail && pub.authorEmail === currentUserEmail);
+        const card = document.createElement('div');
+        card.className = 'pub-card';
+        card.setAttribute('data-pubid', pub.id); // for event handler
+        
+        card.innerHTML = `
+          <a href="${pub.url}" target="_blank" style="text-decoration:none" download="${esc(pub.title)}.pdf">
+            <div class="pub-title">${esc(pub.title)}</div>
+          </a>
+
+          <div class="pub-meta-and-actions" style="margin-top: auto; padding-top: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <span class="pub-date" style="font-size:.82rem;color:#94a3b8;font-weight:400">${isoToDisplay(pub.dateISO)}</span>
+                <span class="countdown"></span>
+            </div>
+
+            <div class="pub-actions" style="display: flex; align-items: center;">
+                <a href="${pub.url}" target="_blank" download="${esc(pub.title)}.pdf" class="icon-btn" title="Descargar"><i class="fa fa-download"></i></a>
+                ${canEditOrDelete ? `<button class="icon-btn" data-action="edit" data-pubid="${pub.id}"><i class="fa fa-pencil-alt"></i></button>` : ''}
+                ${canEditOrDelete ? `<button class="icon-btn" data-action="delete" data-pubid="${pub.id}"><i class="fa fa-trash"></i></button>` : ''}
+                ${isAdmin ? `<span class="pub-author" style="font-size: 0.8rem; color: #334155; margin-left: auto; font-weight: 600; white-space: nowrap;">${esc(pub.authorName)}</span>` : ''}
+            </div>
+            ${isAdmin ? `
+            <div class="pub-email-container" style="margin-top: 2px;">
+              <span class="pub-email" style="font-size: 0.8rem; color: #475569;">${esc(pub.authorEmail || '')}</span>
+            </div>
+            ` : ''}
+          </div>
+        `;
+
+        grid.appendChild(card);
+        scheduleAutoDeleteFor(pub);
+      });
+      catWrap.appendChild(grid);
+      section.appendChild(catWrap);
+    });
+
+    container.appendChild(section);
+  });
+
+  // update all countdowns once
+  updateAllCountdowns();
+}
+
+function updateAllCountdowns(){
+  const now = Date.now();
+  document.querySelectorAll('.countdown').forEach(el=>{
+    const pubCard = el.closest('.pub-card');
+    const pubId = pubCard.getAttribute('data-pubid');
+    const pub = findPublicationById(pubId);
+    if (!pub) { el.textContent = ''; return; }
+    const createdMs = pub.createdMs || Date.parse(pub.dateISO || '') || 0;
+    const remaining = AUTO_DELETE_MS - (now - createdMs);
+    if(remaining <= 0) {
+      el.textContent = 'Expira...';
+    } else {
+      const remainingSecs = Math.ceil(remaining / 1000);
+      el.textContent = `${Math.floor(remainingSecs / 60)}:${('0'+remainingSecs % 60).slice(-2)}`;
+    }
+  });
+}
+function findPublicationById(pubId){
+  for (const cycle of Object.keys(store)){
+    for (const cat of Object.keys(store[cycle])){
+      const pub = store[cycle][cat].find(x=>x.id===pubId);
+      if (pub) return { ...pub, cycle, category: cat };
+    }
+  }
+  return null;
+}
+
+/* events */
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modalTitle');
+const modalCurso = document.getElementById('modal-curso');
+const modalCategoria = document.getElementById('modal-categoria');
+const modalFile = document.getElementById('modal-file');
+const closeBtn = document.getElementById('modalClose');
+const cancelBtn = document.getElementById('cancelModal');
+const saveBtn = document.getElementById('saveModal');
+let editingPubId = null;
+
+// Menu toggle logic
+const menuToggleBtn = document.getElementById('menu-toggle-btn');
+const dropdownMenu = document.getElementById('dropdown-menu');
+const adminPanelBtn = document.getElementById('admin-panel-btn');
+
+menuToggleBtn.addEventListener('click', () => {
+  dropdownMenu.classList.toggle('active');
+});
+
+document.addEventListener('click', (event) => {
+  if (!menuToggleBtn.contains(event.target) && !dropdownMenu.contains(event.target)) {
+    dropdownMenu.classList.remove('active');
+  }
+});
+
+// Other button logic, now inside menu
+const addBtn = document.getElementById('add-btn');
+const logoutBtn = document.getElementById('logout-btn');
+
+function showModal(){
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+function hideModal(){
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  clearModal();
+}
+function clearModal(){
+  modalTitle.textContent = 'Nueva publicación';
+  editingPubId = null;
+  modalCurso.value = '';
+  modalCategoria.value = 'trabajos';
+  modalFile.value = '';
+  modalFile.disabled = false;
+}
+
+addBtn.addEventListener('click', ()=>{
+  if (currentSingleCycle) {
+    showModal();
+  } else {
+    alert('Para agregar una publicación, primero debes entrar a un ciclo específico desde la página de inicio.');
+  }
+});
+
+// Convertido a función asíncrona para manejar la conversión a Base64
+saveBtn.addEventListener('click', async () => {
+  const curso = modalCurso.value.trim();
+  const categoria = modalCategoria.value;
+  const file = modalFile.files[0];
+
+  if (!curso) {
+    alert('Por favor, completa el curso.');
+    return;
+  }
+  
+  if (!editingPubId && !file) {
+    alert('Por favor, selecciona un archivo PDF para la nueva publicación.');
+    return;
+  }
+  
+  if (!currentSingleCycle) {
+    alert('No se puede guardar. Por favor, asegúrate de estar dentro de un ciclo específico.');
+    return;
+  }
+
+  if (editingPubId) {
+    // La lógica de edición no permite cambiar el archivo, solo los metadatos.
+    const pubToUpdate = findPublicationById(editingPubId);
+    if (!pubToUpdate) return;
+    
+    const cycleKey = pubToUpdate.cycle;
+    const categoryKey = pubToUpdate.category;
+    const originalPub = store[cycleKey][categoryKey].find(p => p.id === editingPubId);
+
+    if (originalPub) {
+        originalPub.title = curso;
+        // No se cambia la categoría al editar para simplificar la lógica
+    }
+    
+    saveStore(store);
+    renderAll(currentSingleCycle);
+    hideModal();
+  } else {
+    // Nueva publicación
+    try {
+        const base64Url = await fileToBase64(file);
+        const pub = {
+            id: idGen(),
+            title: curso,
+            category: categoria,
+            authorName: currentUserName,
+            authorEmail: currentUserEmail,
+            dateISO: todayISO(),
+            url: base64Url, // Se guarda la URL Base64, que es portable
+            createdMs: nowMs()
+        };
+        addPublication(currentSingleCycle, pub);
+        renderAll(currentSingleCycle);
+        hideModal();
+    } catch (error) {
+        console.error('Error convirtiendo archivo a Base64:', error);
+        alert('Hubo un error al procesar el archivo.');
+    }
+  }
+});
+
+closeBtn.addEventListener('click', hideModal);
+cancelBtn.addEventListener('click', hideModal);
+
+logoutBtn.addEventListener('click',()=>{
+  localStorage.removeItem('currentUserEmail');
+  localStorage.removeItem('currentUserName');
+  localStorage.removeItem('userRole');
+  window.location.href = 'index.html';
+});
+
+let currentSingleCycle = null;
+function getRequestedCycle(){
+  const params = new URLSearchParams(window.location.search);
+  const cycle = params.get('ciclo');
+  return cycle ? `ciclo${cycle}` : null;
+}
+
+document.addEventListener('click', function(event) {
+    const target = event.target.closest('.icon-btn[data-action]');
+    if (!target) return;
+    const action = target.getAttribute('data-action');
+    const pubId = target.getAttribute('data-pubid');
+    const pub = findPublicationById(pubId);
+
+    if (!pub) return;
+
+    if (action === 'delete') {
+      if (confirm('¿Estás seguro de que quieres eliminar esta publicación?')) {
+          deletePub(pub.cycle, pub.category, pub.id);
+      }
+    } else if (action === 'edit') {
+        editingPubId = pubId;
+        modalTitle.textContent = 'Editar publicación';
+        modalCurso.value = pub.title;
+        modalCategoria.value = pub.category;
+        modalFile.disabled = true; // Cannot change file when editing
+        showModal();
+    }
+});
+
+/* Admin Panel Logic */
+const adminPanel = document.getElementById('adminPanel');
+const adminPanelClose = document.getElementById('adminPanelClose');
+const adminTableBody = document.getElementById('admin-table-body');
+const adminYearSelect = document.getElementById('admin-year');
+const adminMonthSelect = document.getElementById('admin-month');
+const adminSearchInput = document.getElementById('admin-search');
+const adminApplyFilterBtn = document.getElementById('admin-apply-filter');
+const exportExcelBtn = document.getElementById('export-excel-btn');
+const deleteHistoryBtn = document.getElementById('delete-history-btn');
+
+function showAdminPanel(){
+  adminPanel.classList.add('open');
+  adminPanel.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  renderAdminHistory();
+}
+
+function hideAdminPanel(){
+  adminPanel.classList.remove('open');
+  adminPanel.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+adminPanelBtn.addEventListener('click', showAdminPanel);
+adminPanelClose.addEventListener('click', hideAdminPanel);
+adminApplyFilterBtn.addEventListener('click', renderAdminHistory);
+deleteHistoryBtn.addEventListener('click', ()=>{
+  const confirmation = prompt('Para eliminar el historial, escribe la palabra ELIMINAR');
+  if(confirmation === 'ELIMINAR'){
+    localStorage.removeItem(HISTORY_KEY);
+    accessHistory = [];
+    renderAdminHistory();
+    alert('Historial eliminado exitosamente.');
+  } else {
+    alert('Palabra incorrecta. El historial no fue eliminado.');
+  }
+});
+
+function aggregateHistory(history){
+    const aggregated = {};
+    history.forEach(record => {
+        const date = new Date(record.date);
+        const year = date.getFullYear();
+        const month = date.getMonth() + 1; // 1-12
+        const weekOfMonth = getWeekOfMonth(date);
+        const key = `${record.userEmail}-${year}-${month}-${weekOfMonth}`;
+
+        if (!aggregated[key]) {
+            aggregated[key] = {
+                userEmail: record.userEmail,
+                userName: record.userName,
+                userRole: record.userRole,
+                year: year,
+                month: month,
+                weekOfMonth: weekOfMonth,
+                accessCount: 0
+            };
+        }
+        aggregated[key].accessCount++;
+    });
+    return Object.values(aggregated).sort((a,b) => b.year - a.year || b.month - a.month || b.weekOfMonth - a.weekOfMonth);
+}
+
+function renderAdminHistory(){
+  const aggregatedHistory = aggregateHistory(accessHistory);
+  const filteredHistory = filterAggregatedHistory(aggregatedHistory);
+
+  adminTableBody.innerHTML = '';
+  
+  if(filteredHistory.length === 0){
+    adminTableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No se encontraron registros que coincidan con los filtros.</td></tr>`;
+    return;
+  }
+
+  filteredHistory.forEach(record => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${esc(record.userName)}</td>
+      <td>${esc(record.userEmail)}</td>
+      <td>${record.year}</td>
+      <td>${MONTH_NAMES[record.month]}</td>
+      <td>${record.weekOfMonth}</td>
+      <td>${record.accessCount}</td>
+    `;
+    adminTableBody.appendChild(row);
+  });
+}
+
+function filterAggregatedHistory(aggregatedData){
+  const year = adminYearSelect.value;
+  const month = adminMonthSelect.value;
+  const searchTerm = adminSearchInput.value.toLowerCase().trim();
+  
+  return aggregatedData.filter(record => {
+    // Se corrige la comparación del mes a tipo numérico
+    const matchesMonth = month === 'all' || record.month === parseInt(month, 10);
+    const matchesYear = year === 'all' || record.year.toString() === year;
+    const matchesSearch = searchTerm === '' || 
+      record.userName.toLowerCase().includes(searchTerm) || 
+      record.userEmail.toLowerCase().includes(searchTerm);
+      
+    return matchesYear && matchesMonth && matchesSearch;
+  });
+}
+
+function populateAdminFilters(){
+  const currentYear = new Date().getFullYear();
+  const years = ['all'];
+  const months = ['all','01','02','03','04','05','06','07','08','09','10','11','12'];
+  const monthNames = ["Todos los meses", "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+  for(let i=currentYear; i>=2020; i--){
+    years.push(i.toString());
+  }
+
+  adminYearSelect.innerHTML = years.map(y => `<option value="${y}">${y === 'all' ? 'Todos los años' : y}</option>`).join('');
+  adminMonthSelect.innerHTML = months.map((m, i) => `<option value="${m}">${monthNames[i]}</option>`).join('');
+}
+
+exportExcelBtn.addEventListener('click', () => {
+  const aggregatedData = aggregateHistory(accessHistory);
+  const filteredData = filterAggregatedHistory(aggregatedData);
+  if (filteredData.length === 0) {
+    alert('No hay datos para exportar según los filtros aplicados.');
+    return;
+  }
+
+  const header = ['Usuario', 'Email', 'Año', 'Mes', 'Semana del Mes', 'Accesos'];
+  const data = filteredData.map(record => [
+    record.userName,
+    record.userEmail,
+    record.year,
+    MONTH_NAMES[record.month], // Exportar nombre del mes
+    record.weekOfMonth,
+    record.accessCount
+  ]);
+  
+  const csvContent = "data:text/csv;charset=utf-8," 
+    + header.join(";") + "\n" 
+    + data.map(e => e.join(";")).join("\n");
+    
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", `historial_accesos_resumido_${todayISO()}.csv`);
+  document.body.appendChild(link); // Required for Firefox
+  link.click();
+  document.body.removeChild(link);
+});
+
+/* init */
+function init(){
+  // purge expired entries
+  purgeExpiredFromStore();
+
+  const requested = getRequestedCycle();
+  if (requested) {
+    currentSingleCycle = requested;
+    singleBannerArea.innerHTML = ``;
+    renderAll(requested);
+  } else {
+    currentSingleCycle = null; 
+    singleBannerArea.innerHTML = '';
+    renderAll();
+  }
+
+  // show admin panel button if applicable
+  if(isAdmin){
+    document.getElementById('admin-panel-li').style.display = 'block';
+    populateAdminFilters();
+    renderAdminHistory();
+  }
+  
+  // Log the current user's access
+  accessHistory.push({
+    date: new Date().toISOString(),
+    userName: currentUserName,
+    userEmail: currentUserEmail,
+    userRole: currentUserRole
+  });
+  saveHistory(accessHistory);
+
+  // start countdown updater
+  setInterval(updateAllCountdowns, 1000);
+
+  // schedule auto deletes for existing pubs
+  for (const cycle of Object.keys(store)){
+    for (const cat of Object.keys(store[cycle] || {})){
+      for (const pub of store[cycle][cat]){
+        // ensure pub has createdMs (if not, we try to parse dateISO to ms)
+        if (!pub.createdMs){
+          pub.createdMs = Date.parse(pub.dateISO || '') || nowMs(); // if parsing fails, set to now
+        }
+        scheduleAutoDeleteFor(pub);
+      }
+    }
+  }
+}
+init();
+</script>
+
+</body>
+</html>
